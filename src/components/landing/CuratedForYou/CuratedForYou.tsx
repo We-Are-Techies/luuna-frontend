@@ -157,26 +157,29 @@ export default function CuratedForYou() {
 
         {/* Message 3: EXPLORE NOW! (1 sec after Message 2) */}
         <Link className={styles.cta} href="/products#new-arrivals">
-          <span className={styles.ctaButton}>EXPLORE NOW!</span>
+          <span className={styles.ctaButton}>
+            <span className={styles.ctaTopText}>EXPLORE</span>
+            <span className={styles.ctaBottomText}>NOW!</span>
+          </span>
           <svg
-            viewBox="0 0 38 34"
+            viewBox="0 0 46 44"
             fill="none"
             className={styles.ctaTail}
             aria-hidden="true"
           >
             <path
-              d="M37 6 C25 11 15 19 3 29 C14 29 26 28 37 27 Z"
+              d="M12 1 C11 14 7 26 2 38 C14 30 24 18 36 1 Z"
               fill="#ffffff"
               stroke="#160b24"
-              strokeWidth="3"
+              strokeWidth="3.5"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
             <line
-              x1="37"
-              y1="5"
+              x1="11"
+              y1="1"
               x2="37"
-              y2="28"
+              y2="1"
               stroke="#ffffff"
               strokeWidth="5"
             />
