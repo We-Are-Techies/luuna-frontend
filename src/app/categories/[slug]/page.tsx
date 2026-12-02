@@ -1,4 +1,3 @@
-import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -18,6 +17,8 @@ import {
   getCategoryCatalog,
   getProductImages,
 } from "@/services/storefront-products";
+
+import styles from "./CategoryPage.module.css";
 
 const categories = {
   anime: "Anime",
@@ -45,7 +46,9 @@ const sorts = {
 const price = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
-  maximumFractionDigits: 2,
+  useGrouping: false,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 const sortLabels = {
@@ -55,22 +58,83 @@ const sortLabels = {
   "price-high": "Price: high to low",
 } satisfies Record<keyof typeof sorts, string>;
 
-const countFont = localFont({
-  src: "../../../assets/fonts/black-han-sans.ttf",
-  display: "swap",
-  preload: false,
-});
+type FallbackShowcaseItem = {
+  image: string;
+  name: string;
+  basePrice: number;
+  finalPrice: number;
+  discountPercent: number;
+  order: number;
+};
 
-const toolbarPill =
-  "flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-3.5 text-sm font-medium leading-tight text-[#140824] hover:bg-purple-50 group-open:bg-purple-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white [&::-webkit-details-marker]:hidden";
+const fallbackMarvelRow = [
+  {
+    image: "/images/pairs-Image/pair1.png",
+    name: "God of War bundle",
+    basePrice: 3500,
+    finalPrice: 2500,
+    discountPercent: 20,
+  },
+  {
+    image: "/images/pairs-Image/pair2.png",
+    name: "God of War bundle",
+    basePrice: 3500,
+    finalPrice: 2500,
+    discountPercent: 20,
+  },
+  {
+    image: "/images/pairs-Image/pair3.png",
+    name: "God of War bundle",
+    basePrice: 3500,
+    finalPrice: 2500,
+    discountPercent: 20,
+  },
+  {
+    image: "/images/pairs-Image/pair4.png",
+    name: "God of War bundle",
+    basePrice: 3500,
+    finalPrice: 2500,
+    discountPercent: 20,
+  },
+];
 
-const pillChevron =
-  "ml-auto shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none";
+// Temporary frontend-only fallback showcase data used strictly when the MARVEL
+// category API fails or returns no usable products. Isolated from real API
+// payloads, never sent to the backend, and renders non-navigating cards.
+const temporaryMarvelFallbackItems: FallbackShowcaseItem[] = Array.from(
+  { length: 4 },
+  (_, rowIndex) =>
+    fallbackMarvelRow.map((item, colIndex) => ({
+      ...item,
+      order: rowIndex * fallbackMarvelRow.length + colIndex,
+    })),
+).flat();
 
-const dropdown =
-  "absolute top-full z-20 mt-2 rounded-xl border border-purple-200 bg-white p-2 text-sm text-[#140824] shadow-xl";
-const menuOption =
-  "flex min-h-10 items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-purple-50 focus-visible:outline-2 focus-visible:outline-purple-700";
+function getFallbackMarvelItems(
+  minPrice: string,
+  maxPrice: string,
+  sort: keyof typeof sorts,
+): FallbackShowcaseItem[] {
+  const minVal = minPrice ? Number(minPrice) : null;
+  const maxVal = maxPrice ? Number(maxPrice) : null;
+
+  const filtered = temporaryMarvelFallbackItems.filter((item) => {
+    if (minVal !== null && item.finalPrice < minVal) return false;
+    if (maxVal !== null && item.finalPrice > maxVal) return false;
+    return true;
+  });
+
+  if (sort === "oldest") {
+    return [...filtered].sort((a, b) => b.order - a.order);
+  }
+  if (sort === "price-low") {
+    return [...filtered].sort((a, b) => a.finalPrice - b.finalPrice);
+  }
+  if (sort === "price-high") {
+    return [...filtered].sort((a, b) => b.finalPrice - a.finalPrice);
+  }
+  return filtered;
+}
 
 function validPrice(value: string | string[] | undefined) {
   return typeof value === "string" && /^\d{1,10}(?:\.\d{1,2})?$/.test(value)
@@ -106,11 +170,19 @@ export default async function CategoryPage({
   if (minPrice) query.set("minPrice", minPrice);
   if (maxPrice) query.set("maxPrice", maxPrice);
 
-  const catalog =
-    (await getCategoryCatalog(slug, query)) ??
-    (Object.hasOwn(aliases, slug)
-      ? await getCategoryCatalog(aliases[slug]!, query)
-      : null);
+  const catalog = await (async () => {
+    try {
+      return (
+        (await getCategoryCatalog(slug, query)) ??
+        (Object.hasOwn(aliases, slug)
+          ? await getCategoryCatalog(aliases[slug]!, query)
+          : null)
+      );
+    } catch {
+      return null;
+    }
+  })();
+
   const landingCategory = Object.hasOwn(categories, slug)
     ? categories[slug as keyof typeof categories]
     : undefined;
@@ -118,8 +190,21 @@ export default async function CategoryPage({
   if (!name) notFound();
   const path = `/categories/${encodeURIComponent(slug)}`;
   const image = catalog?.category.image;
-  const products = catalog?.products ?? [];
+  const apiProducts = catalog?.products ?? [];
   const meta = catalog?.meta;
+  const isMarvel =
+    slug.toLowerCase() === "marvel" || name.trim().toLowerCase() === "marvel";
+
+  const hasApiProducts = apiProducts.length > 0;
+  const shouldUseMarvelFallback =
+    isMarvel && !hasApiProducts && (!catalog || (!minPrice && !maxPrice));
+
+  const fallbackProducts = shouldUseMarvelFallback
+    ? getFallbackMarvelItems(minPrice, maxPrice, sort)
+    : [];
+  const totalCount = shouldUseMarvelFallback
+    ? fallbackProducts.length
+    : (meta?.total ?? 0);
 
   function pageHref(nextPage: number, nextSort = sort) {
     const params = new URLSearchParams({ sort: nextSort });
@@ -130,57 +215,90 @@ export default async function CategoryPage({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#140824] text-white">
+    <div className={styles.page}>
       <LoginOfferBar />
       <Navbar />
-      <main className="flex-1">
-        <div className="bg-white text-[#140824]">
-          <div className="mx-auto flex min-h-24 max-w-[1440px] items-center justify-between gap-4 px-[8%] sm:min-h-32">
-            <h1 className="break-words text-2xl font-black uppercase tracking-[0.16em] sm:text-4xl lg:text-5xl">
-              {name}
-            </h1>
-            {image && (
-              <div className="relative h-16 w-24 shrink-0 sm:h-24 sm:w-40 lg:w-52">
+
+      <header className={styles.banner}>
+        <div className={styles.bannerInner}>
+          <h1 className={styles.categoryHeading}>
+            {isMarvel ? (
+              <>
+                M<span className={styles.marvelAccentA}>A</span>RVEL
+              </>
+            ) : (
+              name
+            )}
+          </h1>
+          {isMarvel ? (
+            <div className={styles.marvelBannerArtwork}>
+              <div className={styles.marvelLogoFrame}>
+                <Image
+                  src="/images/categories/marvel-logo.png"
+                  alt="Marvel logo"
+                  width={580}
+                  height={734}
+                  unoptimized
+                  className={styles.marvelLogoImage}
+                />
+              </div>
+              <Image
+                src="/images/categories/marvel-mask.png"
+                alt="Marvel Deadpool mask"
+                width={144}
+                height={191}
+                unoptimized
+                className={styles.marvelMaskImage}
+              />
+            </div>
+          ) : (
+            image && (
+              <div className={styles.bannerArtwork}>
                 <Image
                   src={image}
                   alt=""
                   fill
                   unoptimized
-                  sizes="208px"
-                  className="object-contain"
+                  sizes="(max-width: 639px) 120px, 210px"
+                  className={styles.bannerArtworkImage}
                 />
               </div>
-            )}
-          </div>
+            )
+          )}
         </div>
+      </header>
 
-        <div className="mx-auto max-w-[1440px] px-4 pb-20 pt-4 sm:px-[5.5%] sm:pb-28">
-          <div className="relative mb-8 flex flex-wrap items-center gap-3 border-b border-white/15 pb-4 sm:gap-4">
-            <details name="category-toolbar" className="group relative">
-              <summary className={`${toolbarPill} min-w-27`}>
-                <SlidersHorizontal size={17} aria-hidden="true" />
-                Filter
+      <main className={styles.main}>
+        <div className={styles.catalogContainer}>
+          <div className={styles.toolbar}>
+            <details name="category-toolbar" className={styles.toolbarGroup}>
+              <summary className={`${styles.toolbarPill} ${styles.filterPill}`}>
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                <span>Filter</span>
                 {(minPrice || maxPrice) && (
-                  <span className="rounded-full bg-purple-200 px-1.5 text-xs font-semibold">
+                  <span className={styles.activeBadge}>
                     <span className="sr-only">Active price limits: </span>
                     {Number(Boolean(minPrice)) + Number(Boolean(maxPrice))}
                   </span>
                 )}
                 <ChevronDown
-                  size={16}
+                  size={15}
                   aria-hidden="true"
-                  className={pillChevron}
+                  className={styles.pillChevron}
                 />
               </summary>
-              <form action={path} className={`${dropdown} left-0 w-64 p-4`}>
+              <form
+                action={path}
+                className={`${styles.dropdown} ${styles.filterDropdown}`}
+              >
                 <input type="hidden" name="sort" value={sort} />
                 <fieldset>
-                  <legend className="mb-3 font-semibold">Price range</legend>
-                  <div className="grid grid-cols-2 gap-2">
-                    <label className="text-xs font-medium">
-                      Min price (?)
+                  <legend className={styles.filterLegend}>Price range</legend>
+                  <div className={styles.priceInputsGrid}>
+                    <label className={styles.priceLabel}>
+                      Min price (₹)
                       <input
-                        className="mt-1 block w-full rounded-lg border border-purple-200 px-2 py-2"
+                        className={styles.priceInput}
                         name="minPrice"
                         type="number"
                         min="0"
@@ -188,10 +306,10 @@ export default async function CategoryPage({
                         defaultValue={minPrice}
                       />
                     </label>
-                    <label className="text-xs font-medium">
-                      Max price (?)
+                    <label className={styles.priceLabel}>
+                      Max price (₹)
                       <input
-                        className="mt-1 block w-full rounded-lg border border-purple-200 px-2 py-2"
+                        className={styles.priceInput}
                         name="maxPrice"
                         type="number"
                         min="0"
@@ -201,44 +319,43 @@ export default async function CategoryPage({
                     </label>
                   </div>
                 </fieldset>
-                <div className="mt-4 flex items-center justify-between gap-3">
+                <div className={styles.filterActions}>
                   <Link
                     href={`${path}?sort=${sort}`}
-                    className="rounded px-1 text-xs font-medium underline underline-offset-4"
+                    className={styles.clearFiltersLink}
                   >
                     Clear filters
                   </Link>
-                  <button
-                    type="submit"
-                    className="rounded-full bg-[#140824] px-4 py-2 text-xs font-semibold text-white hover:bg-purple-950"
-                  >
+                  <button type="submit" className={styles.applyFiltersButton}>
                     Apply filters
                   </button>
                 </div>
               </form>
             </details>
 
-            <details name="category-toolbar" className="group relative">
-              <summary className={`${toolbarPill} min-w-32`}>
-                <Shapes size={17} aria-hidden="true" />
-                Category
+            <details name="category-toolbar" className={styles.toolbarGroup}>
+              <summary
+                className={`${styles.toolbarPill} ${styles.categoryPill}`}
+              >
+                <Shapes size={16} aria-hidden="true" />
+                <span>Category</span>
                 <ChevronDown
-                  size={16}
+                  size={15}
                   aria-hidden="true"
-                  className={pillChevron}
+                  className={styles.pillChevron}
                 />
               </summary>
-              <ul className={`${dropdown} left-0 w-40`}>
+              <ul className={`${styles.dropdown} ${styles.categoryDropdown}`}>
                 {Object.entries(categories).map(([key, label]) => {
                   const selected = key === slug || aliases[slug] === key;
                   return (
                     <li key={key}>
                       <Link
-                        className={`${menuOption} ${selected ? "bg-purple-100 font-semibold" : ""}`}
+                        className={`${styles.menuOption} ${selected ? styles.menuOptionSelected : ""}`}
                         href={`/categories/${key}`}
                         aria-current={selected ? "page" : undefined}
                       >
-                        {label}
+                        <span>{label}</span>
                         {selected && <Check size={16} aria-hidden="true" />}
                       </Link>
                     </li>
@@ -247,120 +364,166 @@ export default async function CategoryPage({
               </ul>
             </details>
 
-            <span
-              className={`${countFont.className} order-last inline-flex w-full items-center gap-1.5 text-sm text-[#b391ce] sm:order-none sm:mr-auto sm:w-auto`}
-            >
-              <Tag size={18} aria-hidden="true" />
-              {meta?.total ?? 0} Products
+            <span className={styles.productCount}>
+              <Tag size={15} aria-hidden="true" />
+              <span>{totalCount} Products</span>
             </span>
 
-            <details
-              name="category-toolbar"
-              className="group sm:relative sm:ml-auto"
-            >
-              <summary className={toolbarPill}>
-                <ArrowDownUp size={16} aria-hidden="true" />
-                <span className="sr-only">Sort by:</span>
-                {sortLabels[sort]}
-                <ChevronDown
-                  size={16}
-                  aria-hidden="true"
-                  className={pillChevron}
-                />
-              </summary>
-              <ul className={`${dropdown} right-0 w-48`}>
-                {(Object.keys(sortLabels) as (keyof typeof sortLabels)[]).map(
-                  (key) => (
-                    <li key={key}>
-                      <Link
-                        className={`${menuOption} ${key === sort ? "bg-purple-100 font-semibold" : ""}`}
-                        href={pageHref(1, key)}
-                        aria-current={key === sort ? "true" : undefined}
-                      >
-                        {sortLabels[key]}
-                        {key === sort && <Check size={16} aria-hidden="true" />}
-                      </Link>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </details>
+            <div className={styles.sortWrapper}>
+              <span className={styles.sortByLabel} aria-hidden="true">
+                Sort by:
+              </span>
+              <details name="category-toolbar" className={styles.sortGroup}>
+                <summary className={styles.toolbarPill}>
+                  <ArrowDownUp size={15} aria-hidden="true" />
+                  <span className="sr-only">Sort by:</span>
+                  <span>{sortLabels[sort]}</span>
+                  <ChevronDown
+                    size={15}
+                    aria-hidden="true"
+                    className={styles.pillChevron}
+                  />
+                </summary>
+                <ul className={`${styles.dropdown} ${styles.sortDropdown}`}>
+                  {(Object.keys(sortLabels) as (keyof typeof sortLabels)[]).map(
+                    (key) => (
+                      <li key={key}>
+                        <Link
+                          className={`${styles.menuOption} ${key === sort ? styles.menuOptionSelected : ""}`}
+                          href={pageHref(1, key)}
+                          aria-current={key === sort ? "true" : undefined}
+                        >
+                          <span>{sortLabels[key]}</span>
+                          {key === sort && (
+                            <Check size={16} aria-hidden="true" />
+                          )}
+                        </Link>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </details>
+            </div>
           </div>
 
-          {products.length === 0 && (
-            <p className="py-10 text-purple-100">
-              No products found in {name}.
-            </p>
-          )}
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
-            {products.map((product) => {
-              const [productImage] = getProductImages(product);
-              const original = Number(product.basePrice);
-              const current = Number(product.finalPrice);
-              const discount =
-                original > current
-                  ? Math.round((1 - current / original) * 100)
-                  : 0;
-              return (
-                <li key={product.id} className="min-w-0">
-                  <Link
-                    href={`/products/${encodeURIComponent(product.id)}`}
-                    prefetch={false}
-                    className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
-                  >
-                    <div className="relative mb-2 aspect-square overflow-hidden rounded-lg bg-white/10">
-                      {productImage ? (
-                        <Image
-                          src={productImage}
-                          alt=""
-                          fill
-                          unoptimized
-                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          className="object-cover transition-transform group-hover:scale-[1.03] motion-reduce:transition-none"
-                        />
-                      ) : (
-                        <span className="absolute inset-0 grid place-items-center text-xs text-purple-100">
-                          No image available
+          {hasApiProducts ? (
+            <ul className={styles.productGrid}>
+              {apiProducts.map((product) => {
+                const [productImage] = getProductImages(product);
+                const original = Number(product.basePrice);
+                const current = Number(product.finalPrice);
+                const discount =
+                  original > current
+                    ? Math.round((1 - current / original) * 100)
+                    : 0;
+                return (
+                  <li key={product.id} className={styles.productItem}>
+                    <Link
+                      href={`/products/${encodeURIComponent(product.id)}`}
+                      prefetch={false}
+                      className={styles.productLink}
+                    >
+                      <div className={styles.productMedia}>
+                        {productImage ? (
+                          <Image
+                            src={productImage}
+                            alt=""
+                            fill
+                            unoptimized
+                            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                            className={styles.productImage}
+                          />
+                        ) : (
+                          <span className={styles.noImageFallback}>
+                            No image available
+                          </span>
+                        )}
+                        {discount > 0 && (
+                          <span className={styles.discountBadge}>
+                            -{discount}%
+                          </span>
+                        )}
+                      </div>
+                      <h2 className={styles.productName}>{product.name}</h2>
+                      <p className={styles.priceRow}>
+                        {discount > 0 && (
+                          <s className={styles.oldPrice}>
+                            {price.format(original)}
+                          </s>
+                        )}
+                        <span className={styles.currentPrice}>
+                          {price.format(current)}
                         </span>
-                      )}
-                      {discount > 0 && (
-                        <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#140824]">
-                          -{discount}%
+                      </p>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : shouldUseMarvelFallback && fallbackProducts.length > 0 ? (
+            <ul className={styles.productGrid}>
+              {fallbackProducts.map((item) => (
+                <li
+                  key={`fallback-${item.order}`}
+                  className={styles.productItem}
+                >
+                  <div
+                    className={`${styles.productLink} ${styles.productCardStatic}`}
+                  >
+                    <div className={styles.productMedia}>
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                        className={styles.productImage}
+                      />
+                      {item.discountPercent > 0 && (
+                        <span className={styles.discountBadge}>
+                          -{item.discountPercent}%
                         </span>
                       )}
                     </div>
-                    <h2 className="break-words text-sm font-semibold">
-                      {product.name}
-                    </h2>
-                    <p className="mt-1 flex flex-wrap gap-x-2 text-xs">
-                      {discount > 0 && (
-                        <s className="text-purple-200">
-                          {price.format(original)}
-                        </s>
-                      )}
-                      <span>{price.format(current)}</span>
+                    <h2 className={styles.productName}>{item.name}</h2>
+                    <p className={styles.priceRow}>
+                      <s className={styles.oldPrice}>
+                        {price.format(item.basePrice)}
+                      </s>
+                      <span className={styles.currentPrice}>
+                        {price.format(item.finalPrice)}
+                      </span>
                     </p>
-                  </Link>
+                  </div>
                 </li>
-              );
-            })}
-          </ul>
-          {(meta?.hasPreviousPage || meta?.hasNextPage) && (
-            <nav
-              aria-label="Category product pages"
-              className="mt-8 flex gap-4"
-            >
-              {meta.hasPreviousPage && (
-                <Link href={pageHref(page - 1)}>Previous page</Link>
-              )}
-              {meta.hasNextPage && (
-                <Link href={pageHref(page + 1)}>Next page</Link>
-              )}
-            </nav>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.emptyState}>No products found in {name}.</p>
           )}
+
+          {!shouldUseMarvelFallback &&
+            (meta?.hasPreviousPage || meta?.hasNextPage) && (
+              <nav
+                aria-label="Category product pages"
+                className={styles.pagination}
+              >
+                {meta.hasPreviousPage && (
+                  <Link href={pageHref(page - 1)} className={styles.pageButton}>
+                    Previous page
+                  </Link>
+                )}
+                {meta.hasNextPage && (
+                  <Link href={pageHref(page + 1)} className={styles.pageButton}>
+                    Next page
+                  </Link>
+                )}
+              </nav>
+            )}
         </div>
       </main>
-      <Footer />
+      <div className={styles.footerFade}>
+        <Footer compact />
+      </div>
     </div>
   );
 }
