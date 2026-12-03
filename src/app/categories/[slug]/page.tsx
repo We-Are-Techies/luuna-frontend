@@ -29,6 +29,15 @@ const categories = {
   wheels: "Wheels",
 };
 
+const fallbackCategorySlugs = new Set([
+  "marvel",
+  "dc",
+  "nostalgia",
+  "kpop",
+  "wheels",
+  "anime",
+]);
+
 const aliases: Record<string, string> = {
   kpop: "k-pop",
   "k-pop": "kpop",
@@ -183,8 +192,13 @@ export default async function CategoryPage({
     }
   })();
 
-  const landingCategory = Object.hasOwn(categories, slug)
-    ? categories[slug as keyof typeof categories]
+  const canonicalSlug = Object.hasOwn(categories, slug)
+    ? slug
+    : Object.hasOwn(aliases, slug) && Object.hasOwn(categories, aliases[slug]!)
+      ? aliases[slug]!
+      : undefined;
+  const landingCategory = canonicalSlug
+    ? categories[canonicalSlug as keyof typeof categories]
     : undefined;
   const name = catalog?.category.name ?? landingCategory;
   if (!name) notFound();
@@ -194,10 +208,25 @@ export default async function CategoryPage({
   const meta = catalog?.meta;
   const isMarvel =
     slug.toLowerCase() === "marvel" || name.trim().toLowerCase() === "marvel";
+  const normalizedCategoryKey = (
+    canonicalSlug ??
+    aliases[slug.toLowerCase()] ??
+    slug
+  ).toLowerCase();
+  const supportsFallbackShowcase =
+    fallbackCategorySlugs.has(normalizedCategoryKey) ||
+    fallbackCategorySlugs.has(
+      name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z]/g, ""),
+    );
 
   const hasApiProducts = apiProducts.length > 0;
   const shouldUseMarvelFallback =
-    isMarvel && !hasApiProducts && (!catalog || (!minPrice && !maxPrice));
+    supportsFallbackShowcase &&
+    !hasApiProducts &&
+    (!catalog || (!minPrice && !maxPrice));
 
   const fallbackProducts = shouldUseMarvelFallback
     ? getFallbackMarvelItems(minPrice, maxPrice, sort)
@@ -230,8 +259,8 @@ export default async function CategoryPage({
               name
             )}
           </h1>
-          {isMarvel ? (
-            <div className={styles.marvelBannerArtwork}>
+          <div className={styles.marvelBannerArtwork}>
+            {isMarvel ? (
               <div className={styles.marvelLogoFrame}>
                 <Image
                   src="/images/categories/marvel-logo.png"
@@ -242,29 +271,29 @@ export default async function CategoryPage({
                   className={styles.marvelLogoImage}
                 />
               </div>
-              <Image
-                src="/images/categories/marvel-mask.png"
-                alt="Marvel Deadpool mask"
-                width={144}
-                height={191}
-                unoptimized
-                className={styles.marvelMaskImage}
-              />
-            </div>
-          ) : (
-            image && (
-              <div className={styles.bannerArtwork}>
-                <Image
-                  src={image}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="(max-width: 639px) 120px, 210px"
-                  className={styles.bannerArtworkImage}
-                />
-              </div>
-            )
-          )}
+            ) : (
+              image && (
+                <div className={styles.bannerArtwork}>
+                  <Image
+                    src={image}
+                    alt=""
+                    fill
+                    unoptimized
+                    sizes="(max-width: 639px) 120px, 210px"
+                    className={styles.bannerArtworkImage}
+                  />
+                </div>
+              )
+            )}
+            <Image
+              src="/images/categories/marvel-mask.png"
+              alt={isMarvel ? "Marvel Deadpool mask" : `${name} mask`}
+              width={144}
+              height={191}
+              unoptimized
+              className={styles.marvelMaskImage}
+            />
+          </div>
         </div>
       </header>
 
