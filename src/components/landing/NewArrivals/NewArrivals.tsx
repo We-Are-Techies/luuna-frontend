@@ -99,12 +99,14 @@ export function ProductCard({
         {!product.variant && product.description && (
           <p>{product.description}</p>
         )}
-        <div className={styles.priceRow}>
-          {product.oldPrice && (
-            <span className={styles.oldPrice}>{product.oldPrice}</span>
-          )}
-          <strong>{product.price}</strong>
-        </div>
+        {(product.price || product.oldPrice) && (
+          <div className={styles.priceRow}>
+            {product.oldPrice && (
+              <span className={styles.oldPrice}>{product.oldPrice}</span>
+            )}
+            {product.price && <strong>{product.price}</strong>}
+          </div>
+        )}
       </div>
     </article>
   );
