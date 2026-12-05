@@ -7,6 +7,7 @@
 }
 
 .banner {
+  --panel-bottom: 8%;
   position: relative;
   isolation: isolate;
   container-type: inline-size;
@@ -19,7 +20,7 @@
 .banner::before {
   position: absolute;
   z-index: 1;
-  inset: 22% 0 8%;
+  inset: 22% 0 var(--panel-bottom);
   border-radius: clamp(16px, 2.8cqw, 36px);
   background: #7a5697;
   box-shadow:
@@ -32,22 +33,26 @@
 .characterWrapper {
   position: absolute;
   z-index: 2;
-  bottom: 8%;
+  bottom: var(--panel-bottom);
   pointer-events: none;
   user-select: none;
   will-change: transform, opacity;
 }
 
+.leftWrapper,
+.centerWrapper {
+  /* Trim the artwork at the card's bottom edge while it animates. */
+  clip-path: inset(-100% -100% 0);
+}
+
 .leftWrapper {
-  left: 2.5%;
-  height: 52%;
-  width: auto;
+  left: 2.25%;
+  height: 18.39cqw;
 }
 
 .centerWrapper {
-  left: 31%;
-  height: 67%;
-  width: auto;
+  left: 32.38%;
+  height: 24.41cqw;
 }
 
 .rightWrapper {
@@ -57,12 +62,13 @@
   aspect-ratio: 478 / 677;
 }
 
-/* Inner floating containers: subtle organic anime idle animation */
+/* The idle layer keeps its transform independent of the entrance. */
 .characterFloat {
   position: relative;
   height: 100%;
   width: 100%;
   will-change: transform;
+  animation: characterFloat 3.5s ease-in-out 1.2s infinite alternate;
 }
 
 .characterImg {
@@ -71,6 +77,11 @@
   width: auto;
   object-fit: contain;
   display: block;
+}
+
+:is(.leftWrapper, .centerWrapper) .characterImg {
+  /* Let the artwork meet the fixed clip edge with a small overlap. */
+  top: max(4px, 0.5cqw);
 }
 
 .rightWrapper .characterImg {
@@ -92,139 +103,91 @@
   }
 }
 
-.namiFloat {
-  animation: characterFloat 3.8s ease-in-out infinite alternate;
-}
-
-.zoroFloat {
-  animation: characterFloat 4.4s ease-in-out 0.6s infinite alternate;
-}
-
-.luffyFloat {
-  animation: characterFloat 3.5s ease-in-out 1.2s infinite alternate;
-}
-
-/* Common bubble styles */
+/* Message dimensions follow the 979px-wide card in the Figma export. */
 .topBubble,
 .storyBubble,
 .cta {
   position: absolute;
   z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: max(1.5px, 0.28cqw) solid #160b24;
-  background: #ffffff;
-  box-shadow: 0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.15);
-  overflow: visible;
+  display: grid;
+  place-items: center;
 }
 
-/* Top Bubble: "CURATED ?" (Pill speech bubble with tail pointing to Luffy) */
-.topBubble {
-  inset: 7% auto auto 50%;
-  transform: translateX(-50%);
-  min-height: 18%;
-  border-radius: 9999px;
-  padding: 0.6cqw 3cqw;
-  white-space: nowrap;
-}
-
-.topTail {
+.bubbleOutline {
   position: absolute;
-  bottom: calc(-1 * max(14px, 2.5cqw));
-  right: 14%;
-  width: max(32px, 4.8cqw);
-  height: auto;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  stroke: #160b24;
   pointer-events: none;
+}
+
+.topBubble {
+  top: calc(22% - 6.95cqw);
+  left: 34.42%;
+  width: 38.2%;
+  aspect-ratio: 374 / 113;
+  padding-bottom: 1.63cqw;
 }
 
 .topBubble h2 {
+  position: relative;
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
-  font-size: clamp(1.3rem, 4.2cqw, 3.4rem);
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: 0.05em;
-  color: #160b24;
+  font-family: var(--font-black-han-sans), sans-serif;
+  font-size: 5.1cqw;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  transform: scaleX(0.83);
 }
 
-/* Story Bubble: "The best loot all in one box, Captain !" (Tail pointing up-left to Zoro) */
 .storyBubble {
-  inset: 46% 23% auto 47%;
-  min-height: 24%;
-  padding: 1cqw 1.8cqw;
-  border-radius: clamp(16px, 2.8cqw, 32px);
-  text-align: center;
-}
-
-.storyTail {
-  position: absolute;
-  top: 10%;
-  left: calc(-1 * max(16px, 2.6cqw));
-  width: max(26px, 3.8cqw);
-  height: auto;
-  pointer-events: none;
+  top: calc(22% + 10.11cqw);
+  left: 46.58%;
+  width: 29.32%;
+  aspect-ratio: 287 / 127;
 }
 
 .storyBubble p {
-  margin: 0;
-  font-size: clamp(0.72rem, 2.5cqw, 1.95rem);
-  font-weight: 850;
-  line-height: 1.18;
-  color: #160b24;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-}
-
-/* CTA: "EXPLORE NOW!" (Compact bubble with tail pointing down-left to Nami) */
-.cta {
-  inset: 48.5% 67% auto 16%;
-  min-height: 15%;
-  padding: 0.35cqw 0.45cqw;
-  border-radius: 9999px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.cta:hover {
-  transform: scale(1.05);
-}
-
-.ctaTail {
   position: absolute;
-  bottom: 14%;
-  left: calc(-1 * max(14px, 2.2cqw));
-  width: max(20px, 3.2cqw);
-  height: auto;
-  pointer-events: none;
+  inset: 13.4% 0 1.6%;
+  width: max-content;
+  margin: 0 auto;
+  align-content: center;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-size: 2.65cqw;
+  font-weight: 900;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cta {
+  top: calc(22% + 11.54cqw);
+  left: 16.14%;
+  width: 16.24%;
+  aspect-ratio: 159 / 71;
+  padding: 0.71cqw 1.43cqw 1.84cqw;
+  text-decoration: none;
 }
 
 .ctaButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  z-index: 1;
+  display: block;
+  align-content: center;
   width: 100%;
-  padding: 0.6cqw 1.6cqw;
-  border-radius: 9999px;
-  background: #ffae00;
-  color: #ffffff;
-  font-size: clamp(0.6rem, 1.45cqw, 1.15rem);
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+  height: 100%;
+  border-radius: 1.53cqw;
+  background: #fbbb00;
+  color: #fff;
+  font-size: 1.53cqw;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
   box-shadow: 0 0.2cqw 0.4cqw rgba(180, 110, 0, 0.35);
   transition:
     transform 0.2s ease,
@@ -233,7 +196,6 @@
 }
 
 @keyframes ctaPulse {
-
   0%,
   100% {
     transform: scale(1);
@@ -257,19 +219,6 @@
   .banner {
     min-height: 200px;
   }
-
-  .topBubble h2 {
-    font-size: clamp(1.1rem, 5cqw, 2rem);
-  }
-
-  .storyBubble p {
-    font-size: clamp(0.65rem, 2.5cqw, 1.2rem);
-  }
-
-  .ctaTopText,
-  .ctaBottomText {
-    font-size: clamp(0.48rem, 1.3cqw, 0.85rem);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
@@ -277,19 +226,24 @@
     --character-duration: 480ms;
     --last-character-delay: 160ms;
     --message-gap: 1s;
-    --first-message: calc(var(--character-duration) + var(--last-character-delay));
+    --first-message: calc(
+      var(--character-duration) + var(--last-character-delay)
+    );
     --last-message: calc(var(--first-message) + 2 * var(--message-gap));
   }
 
-  .banner:not([data-reveal]) :is(.characterWrapper, .topBubble, .storyBubble, .cta) {
+  .banner:not([data-reveal])
+    :is(.characterWrapper, .topBubble, .storyBubble, .cta) {
     visibility: hidden;
   }
 
-  .banner[data-reveal] .characterWrapper {
-    animation: characterEntrance var(--character-duration) cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  .banner[data-reveal] .rightWrapper,
+  .banner[data-reveal] :is(.leftWrapper, .centerWrapper) .characterImg {
+    animation: characterEntrance var(--character-duration)
+      cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
-  .banner[data-reveal] .centerWrapper {
+  .banner[data-reveal] .centerWrapper .characterImg {
     animation-delay: 80ms;
   }
 
