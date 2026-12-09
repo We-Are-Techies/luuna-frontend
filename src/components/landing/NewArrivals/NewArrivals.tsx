@@ -21,6 +21,7 @@ export type ArrivalProduct = {
   discount?: number;
   variant?: FigureVariant;
   image?: string | undefined;
+  adultcontent?: boolean;
 };
 
 export function ProductCard({
@@ -67,6 +68,9 @@ export function ProductCard({
             loading="lazy"
             unoptimized={!product.image.startsWith("/")}
             onError={() => setFailedImage(product.image)}
+            className={
+              product.adultcontent === false ? "blur-[1px]" : undefined
+            }
           />
         ) : product.variant ? (
           <CollectibleFigure

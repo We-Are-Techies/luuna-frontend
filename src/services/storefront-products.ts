@@ -12,6 +12,7 @@ export interface StorefrontProduct {
   availableStock: number;
   rating: number;
   productSize: string | null;
+  adultcontent?: boolean;
   brand: { name: string } | null;
   productCategories?: {
     category: {
@@ -36,7 +37,7 @@ interface CategoryCatalog {
   category: { name: string; slug: string; image: string | null };
   products: Pick<
     StorefrontProduct,
-    "id" | "name" | "basePrice" | "finalPrice" | "images"
+    "id" | "name" | "basePrice" | "finalPrice" | "images" | "adultcontent"
   >[];
   meta: CatalogPage["meta"] & { total: number };
 }

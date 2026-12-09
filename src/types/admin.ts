@@ -13,6 +13,7 @@ export interface Product {
   status: "active" | "draft" | "out_of_stock";
   statusId?: string;
   image: string;
+  adultcontent?: boolean;
   description?: string | undefined;
 }
 

@@ -66,9 +66,19 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
     <div className="flex flex-col text-white w-full">
       {/* Title & Subtitle */}
       <div>
+        {brand && (
+          <p className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-purple-300">
+            {brand.name}
+          </p>
+        )}
         <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
           {name}
         </h1>
+        {product.adultcontent && (
+          <p className="mt-2 inline-flex items-center rounded-full border border-red-400/40 bg-red-500/10 px-2.5 py-1 text-xs font-bold tracking-wide text-red-300">
+            18+ · Adults only
+          </p>
+        )}
         {shortDescription && (
           <p className="text-gray-300 italic text-xs sm:text-sm md:text-base mt-1 sm:mt-1.5 font-normal">
             {shortDescription}
@@ -121,12 +131,6 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
           <div>
             <span className="font-semibold text-white">Size:</span>{" "}
             {productSize}
-          </div>
-        )}
-        {brand && (
-          <div>
-            <span className="font-semibold text-white">Brand:</span>{" "}
-            {brand.name}
           </div>
         )}
       </div>

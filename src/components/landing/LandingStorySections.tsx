@@ -139,6 +139,9 @@ export async function LandingProductGrid() {
                   basePrice: Number(product.basePrice),
                   finalPrice: Number(product.finalPrice),
                   imageUrl: getProductImages(product)[0] ?? null,
+                  ...(product.adultcontent === undefined
+                    ? {}
+                    : { adultcontent: product.adultcontent }),
                 })}
                 index={index}
                 total={products.length}
