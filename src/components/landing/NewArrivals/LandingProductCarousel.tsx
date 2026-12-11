@@ -9,6 +9,7 @@ type LandingProduct = {
   basePrice: number;
   finalPrice: number;
   imageUrl: string | null;
+  adultcontent?: boolean;
 };
 
 const rupees = new Intl.NumberFormat("en-IN", {
@@ -31,6 +32,9 @@ export function toProductCard(product: LandingProduct): ArrivalProduct {
       ? Math.round((1 - product.finalPrice / product.basePrice) * 100)
       : 0,
     image: product.imageUrl ?? undefined,
+    ...(product.adultcontent === undefined
+      ? {}
+      : { adultcontent: product.adultcontent }),
   };
 }
 

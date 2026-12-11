@@ -460,7 +460,7 @@ export default async function CategoryPage({
                             fill
                             unoptimized
                             sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
-                            className={styles.productImage}
+                            className={`${styles.productImage} ${product.adultcontent === false ? "blur-[1px]" : ""}`}
                           />
                         ) : (
                           <span className={styles.noImageFallback}>
