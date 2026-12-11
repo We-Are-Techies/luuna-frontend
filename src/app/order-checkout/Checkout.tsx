@@ -14,11 +14,47 @@ import ShippingMethod, {
 } from "@/components/Checkout/ShippingMethod/ShippingMethod";
 import { CheckoutSkeleton } from "@/components/loading/StorefrontSkeletons";
 import { INDIAN_STATES } from "@/constants/indian-states";
+import { type CartItemType, type CartSnapshot } from "@/services/cart";
 
 import { useCheckoutPayment } from "./use-checkout-payment";
 
 import styles from "./page.module.css";
 import fieldStyles from "@/components/Checkout/CheckoutInput/CheckoutInput.module.css";
+
+// Temporary isolated preview cart shown ONLY when GET /cart fails.
+// Never submitted to backend order or Razorpay payment endpoints.
+const previewCartSnapshot: CartSnapshot = {
+  items: [
+    {
+      id: "preview-1",
+      name: "Batman vs Joker | Arkham Edition",
+      price: 2499,
+      tax: 225,
+      quantity: 1,
+      image: "/images/checkout/toy-1.png",
+      availableStock: 10,
+    },
+    {
+      id: "preview-2",
+      name: "Spider-Man Chibi Collectible",
+      price: 1799,
+      tax: 162,
+      quantity: 1,
+      image: "/images/checkout/toy-2.png",
+      availableStock: 8,
+    },
+    {
+      id: "preview-3",
+      name: "Anime Hero Desk Figure",
+      price: 1499,
+      tax: 135,
+      quantity: 1,
+      image: "/images/checkout/toy-3.png",
+      availableStock: 5,
+    },
+  ] satisfies CartItemType[],
+  notices: [],
+};
 
 export default function Checkout() {
   const [shipping, setShipping] = useState<(typeof shippingOptions)[number]>(
@@ -27,8 +63,10 @@ export default function Checkout() {
   const { cart, error, loading, reload } = useCart();
   const payment = useCheckoutPayment();
   const { paidOrder } = payment;
+  const isPreviewMode = Boolean(!paidOrder && !loading && error && !cart);
+  const activeCart = isPreviewMode ? previewCartSnapshot : cart;
   const payable =
-    cart?.items.reduce<number>(
+    activeCart?.items.reduce<number>(
       (total, item) => total + item.price * item.quantity + item.tax,
       shipping.price,
     ) ?? 0;
@@ -82,34 +120,46 @@ export default function Checkout() {
         </button>
       )}
       {!paidOrder && loading && <CheckoutSkeleton />}
-      {!paidOrder && error && !loading && (
-        <p role="alert" className="text-white">
-          {error}{" "}
-          <button type="button" onClick={reload} className="underline">
-            Try again
+      {isPreviewMode && (
+        <div
+          role="status"
+          className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-purple-300/35 bg-white/10 px-4 py-3 text-sm text-white"
+        >
+          <span>
+            Temporary checkout preview shown ({error}). Order placement is
+            disabled until the cart API is available.
+          </span>
+          <button
+            type="button"
+            onClick={reload}
+            className="font-semibold underline hover:opacity-85"
+          >
+            Retry cart
           </button>
-        </p>
+        </div>
       )}
-      {!paidOrder && cart && !loading && !error && (
+      {!paidOrder && activeCart && !loading && (
         <>
-          {cart.notices.length > 0 && (
+          {activeCart.notices.length > 0 && (
             <ul
               aria-label="Cart adjustments"
               className="mb-4 list-inside list-disc text-white"
             >
-              {cart.notices.map((notice, index) => (
+              {activeCart.notices.map((notice, index) => (
                 <li key={index}>{notice}</li>
               ))}
             </ul>
           )}
-          {cart.items.length === 0 ? (
+          {activeCart.items.length === 0 ? (
             <p className="text-white">
               Your cart is empty.{" "}
               <Link href="/products" className="underline">
                 Browse products
               </Link>
             </p>
-          ) : cart.items.some((item) => item.quantity > item.availableStock) ? (
+          ) : activeCart.items.some(
+              (item) => item.quantity > item.availableStock,
+            ) ? (
             <p role="alert" className="text-white">
               Update or remove unavailable items from your cart before checkout.
             </p>
@@ -118,6 +168,7 @@ export default function Checkout() {
               className={styles.checkoutLayout}
               onSubmit={(event) => {
                 event.preventDefault();
+                if (isPreviewMode) return;
                 void payment.submit(
                   new FormData(event.currentTarget),
                   shipping.id,
@@ -222,10 +273,14 @@ export default function Checkout() {
                 <PaymentMethod />
               </fieldset>
               <OrderSummary
-                items={cart.items}
+                items={activeCart.items}
                 shipping={shipping.price}
                 busy={payment.busy}
-                disabled={Boolean(payment.pendingPayment) || payment.needsLogin}
+                disabled={
+                  isPreviewMode ||
+                  Boolean(payment.pendingPayment) ||
+                  payment.needsLogin
+                }
               />
             </form>
           )}

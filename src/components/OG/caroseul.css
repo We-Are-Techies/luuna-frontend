@@ -1,0 +1,33 @@
+.carouselViewport {
+  width: 100%;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.carouselViewport::-webkit-scrollbar {
+  display: none;
+}
+
+.productTrack {
+  display: flex;
+  width: 100%;
+  gap: 18px;
+}
+
+.productCard {
+  flex: 0 0 calc(25% - 13.5px);
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .productCard {
+    flex-basis: calc(33.333% - 12px);
+  }
+}
+
+@media (max-width: 600px) {
+  .productCard {
+    flex-basis: calc(50% - 9px);
+  }
+}

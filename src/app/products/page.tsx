@@ -54,7 +54,7 @@ export default async function ProductsPage({
                         fill
                         unoptimized
                         sizes="(max-width: 768px) 50vw, 25vw"
-                        className="object-contain"
+                        className={`object-contain ${product.adultcontent === false ? "blur-[1px]" : ""}`}
                       />
                     ) : (
                       <span className="absolute inset-0 grid place-items-center text-sm text-gray-300">
