@@ -5,8 +5,8 @@ import CheckoutSection from "../CheckoutSection/CheckoutSection";
 import styles from "./ShippingMethod.module.css";
 
 export const shippingOptions = [
-  { id: "standard", name: "Standard Courier", days: "5–7 Days", price: 50 },
-  { id: "fast", name: "Fast Courier", days: "1–2 Days", price: 100 },
+  { id: "standard", name: "Standard Courier", days: "5–7 Days", price: 0 },
+  { id: "fast", name: "Fast Courier", days: "1–2 Days", price: 150 },
 ] as const;
 
 type ShippingOption = (typeof shippingOptions)[number];
