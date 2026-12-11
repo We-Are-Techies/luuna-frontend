@@ -1,33 +1,51 @@
+import Link from "next/link";
+
 import styles from "./CartProductCard.module.css";
 
 interface CartProductCardProps {
   name: string;
-  oldPrice: string;
+  oldPrice?: string | undefined;
   price: number;
+  discountPercent?: number | undefined;
   image: string;
-  onAddToCart: () => void;
+  href?: string | undefined;
 }
 
 export default function CartProductCard({
   name,
   oldPrice,
   price,
+  discountPercent = 20,
   image,
-  onAddToCart,
+  href,
 }: CartProductCardProps) {
-  return (
-    <article className={styles.wrapper}>
+  const content = (
+    <>
       <div className={styles.card}>
-        <span className={styles.discount}>-20%</span>
-        <img src={image} alt="" className={styles.productImage} />
+        {discountPercent > 0 && (
+          <span className={styles.discount}>-{discountPercent}%</span>
+        )}
+        <img src={image} alt={name} className={styles.productImage} />
       </div>
       <div className={styles.details}>
         <p>{name}</p>
         <p>
-          <del>{oldPrice}</del>
+          {oldPrice && <del>{oldPrice}</del>}
           <strong>₹{price}</strong>
         </p>
       </div>
+    </>
+  );
+
+  return (
+    <article className={styles.wrapper}>
+      {href ? (
+        <Link href={href} className="block text-inherit no-underline">
+          {content}
+        </Link>
+      ) : (
+        content
+      )}
     </article>
   );
 }
