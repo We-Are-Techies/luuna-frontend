@@ -184,13 +184,17 @@
 
 @media (max-width: 760px) {
   .productGridSection {
-    padding-right: 24px;
-    padding-left: 24px;
+    padding-right: clamp(12px, 4vw, 24px);
+    padding-left: clamp(12px, 4vw, 24px);
   }
 
   .productGrid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 10px;
+  }
+
+  .sectionTitle h2 {
+    font-size: clamp(20px, 5.2vw, 32px);
   }
 }
 
@@ -208,5 +212,20 @@
   .productGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 9px;
+  }
+
+  .categoryLabel {
+    font-size: clamp(14px, 4.5vw, 24px);
+  }
+}
+
+@media (min-width: 1920px) {
+  .categorySection .contentWidth {
+    max-width: 1280px;
+  }
+
+  .whatsNew {
+    max-width: 1920px;
+    margin-inline: auto;
   }
 }

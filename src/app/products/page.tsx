@@ -37,7 +37,7 @@ export default async function ProductsPage({
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-8">
         <h1 className="mb-6 text-3xl font-bold">Products</h1>
         {products.length === 0 && <p>No products found.</p>}
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => {
             const [image] = getProductImages(product);
             return (

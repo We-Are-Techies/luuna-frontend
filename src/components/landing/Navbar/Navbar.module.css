@@ -189,7 +189,7 @@
 
 @media (max-width: 600px) {
   .navbar {
-    gap: 7px;
+    gap: 5px;
     height: 52px;
     padding-right: 10px;
     padding-left: 10px;
@@ -206,7 +206,7 @@
   }
 
   .searchBox {
-    width: clamp(90px, 27vw, 150px);
+    width: clamp(88px, 25vw, 150px);
     height: 32px;
     gap: 5px;
     padding: 0 6px;
@@ -221,8 +221,8 @@
   }
 
   .logoWrapper {
-    left: 55%;
-    width: clamp(100px, 27vw, 130px);
+    left: 54%;
+    width: clamp(96px, 25vw, 130px);
   }
 
   .actions {

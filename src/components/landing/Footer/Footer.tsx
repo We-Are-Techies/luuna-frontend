@@ -184,8 +184,11 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className={styles.copyright}>
-        All artworks posted on this website are intended as fan art, submitted
-        by independent artists, and are not purported to be official.
+        <span className={styles.copyrightYear}>2024</span>
+        <span>
+          All artworks posted on this website are intended as fan art, submitted
+          by independent artists, and are not purported to be official.
+        </span>
       </div>
     </footer>
   );

@@ -166,9 +166,16 @@
   }
 
   .page h1 {
+    position: relative;
+    top: 40px;
     margin-bottom: 22px;
 
     font-size: 22px;
+  }
+
+  .page > p[role="alert"] {
+    position: relative;
+    top: 40px;
   }
 
   .page h2 {

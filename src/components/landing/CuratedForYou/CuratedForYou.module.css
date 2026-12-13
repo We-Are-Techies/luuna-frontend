@@ -217,7 +217,8 @@
 /* Responsive adjustments */
 @media (max-width: 560px) {
   .banner {
-    min-height: 200px;
+    min-height: 220px;
+    aspect-ratio: 1.7 / 1;
   }
 }
 

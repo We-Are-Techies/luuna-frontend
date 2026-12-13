@@ -113,6 +113,10 @@
 }
 
 @media (max-width: 540px) {
+  .container {
+    padding-inline: clamp(12px, 3.2vw, 16px);
+  }
+
   .picksGrid {
     gap: 24px 20px;
   }
