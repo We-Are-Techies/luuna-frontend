@@ -1,0 +1,103 @@
+.page {
+  min-height: 60vh;
+  padding: clamp(40px, 7vw, 88px) 24px;
+  background: #10051b;
+  color: #28212f;
+}
+
+.policy {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: clamp(28px, 6vw, 64px);
+  border: 1px solid #c58ce4;
+  border-radius: 24px;
+  background: #d9b8eb;
+  box-shadow: 0 18px 55px rgb(0 0 0 / 24%);
+}
+
+.header {
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgb(40 13 58 / 24%);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #000;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.header h1 {
+  margin: 0;
+  color: #000;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.content {
+  color: #000;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.content h2 {
+  margin: 30px 0 12px;
+  color: #000;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.content h2:first-child {
+  margin-top: 0;
+}
+
+.content h3 {
+  margin: 22px 0 8px;
+  color: #000;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.content p {
+  margin: 0 0 14px;
+}
+
+.content ul,
+.content ol {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 18px;
+  padding-left: 24px;
+}
+
+.content li::marker {
+  color: #321346;
+}
+
+.content a {
+  color: #000;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.content a:hover {
+  color: #000;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 28px 14px 48px;
+  }
+
+  .policy {
+    padding: 26px 20px;
+    border-radius: 18px;
+  }
+
+  .content {
+    font-size: 0.94rem;
+  }
+}

@@ -404,7 +404,7 @@ export default function WishlistPage() {
                         <img
                           src={imageUrl}
                           alt={product.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${product.adultcontent === false ? "blur-[12px]" : ""}`}
                         />
 
                         {/* Stock Badge */}

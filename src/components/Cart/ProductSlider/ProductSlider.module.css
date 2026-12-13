@@ -47,8 +47,8 @@
 }
 
 .controls button {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
 
   display: flex;
   align-items: center;
@@ -59,23 +59,32 @@
   border: 1px solid #ffffff;
   border-radius: 50%;
 
-  background: transparent;
+  background: rgba(19, 8, 35, 0.72);
   color: #ffffff;
   pointer-events: auto;
+  backdrop-filter: blur(6px);
 
   cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .previousButton {
-  transform: translateX(10%);
+  transform: translateX(-35%);
 }
 
 .nextButton {
-  transform: translateX(10%);
+  transform: translateX(35%);
 }
 
-.controls button:hover {
-  background: #64748b;
+.controls button:hover:not(:disabled) {
+  background: #825fa7;
+}
+
+.controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .slider {
@@ -123,5 +132,10 @@
   .controls button {
     width: 28px;
     height: 28px;
+  }
+
+  .previousButton,
+  .nextButton {
+    transform: none;
   }
 }

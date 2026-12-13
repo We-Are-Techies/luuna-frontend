@@ -156,7 +156,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         <nav className={styles.footerColumn} aria-label="Policies">
           <h2>MORE INFO</h2>
           {policyLinks.map((link) => (
-            <Link href={link.href} key={link.label}>
+            <Link href={link.href} key={link.label} prefetch={false}>
               {link.label}
             </Link>
           ))}

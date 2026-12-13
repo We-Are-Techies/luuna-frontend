@@ -46,6 +46,7 @@ interface ProductFormValues {
   slug: string;
   keywords: string;
   productSize?: string;
+  is18Plus: boolean;
 }
 
 interface StatusOption {
@@ -157,6 +158,7 @@ export default function EditProductPage() {
               ? prod.keywords.map((k: any) => k.keyword).join(", ")
               : "",
             productSize: prod.productSize || "",
+            is18Plus: prod.adultcontent === true,
           });
 
           if (prod.images) {
@@ -198,6 +200,11 @@ export default function EditProductPage() {
     control,
     name: "name",
     defaultValue: "Product Title",
+  });
+  const watchedIs18Plus = useWatch({
+    control,
+    name: "is18Plus",
+    defaultValue: false,
   });
   const watchedBasePrice = useWatch({
     control,
@@ -462,6 +469,7 @@ export default function EditProductPage() {
           Number(data.stock || 0) - Number(data.reservedStock || 0),
         statusId: fallbackStatusId,
         categoryIds: cleanedCategoryIds,
+        adultcontent: data.is18Plus,
         keywords: data.keywords
           ? data.keywords
               .split(",")
@@ -872,7 +880,7 @@ export default function EditProductPage() {
                   <img
                     src={images[0].imageUrl}
                     alt={watchedName}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${watchedIs18Plus ? "" : "blur-[6px]"}`}
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-text-custom/30 gap-2">
@@ -946,6 +954,21 @@ export default function EditProductPage() {
                 )}
               </div>
             </div>
+
+            <label className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-custom bg-white p-3 text-sm text-text-custom cursor-pointer select-none">
+              <input
+                type="checkbox"
+                {...register("is18Plus")}
+                className="mt-0.5 rounded border-border-custom text-primary focus:ring-primary h-4 w-4 cursor-pointer accent-primary"
+              />
+              <span>
+                <span className="block font-medium">18+ product</span>
+                <span className="block text-xs text-text-custom/60">
+                  Mark this product as suitable only for customers aged 18 or
+                  older.
+                </span>
+              </span>
+            </label>
 
             <div className="mt-4 flex gap-3">
               <Button

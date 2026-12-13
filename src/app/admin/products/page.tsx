@@ -145,6 +145,9 @@ export default function ProductsPage() {
           stock: p.stock,
           status: p.status?.slug || "active",
           statusId: p.statusId,
+          ...(typeof p.adultcontent === "boolean"
+            ? { adultcontent: p.adultcontent }
+            : {}),
           image:
             p.images?.[0]?.imageUrl ||
             "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
@@ -411,7 +414,7 @@ export default function ProductsPage() {
           <img
             src={prod.image}
             alt={prod.name}
-            className="w-10 h-10 object-cover rounded-lg border border-border-custom bg-bg-secondary shrink-0 group-hover:border-primary transition-colors"
+            className={`w-10 h-10 object-cover rounded-lg border border-border-custom bg-bg-secondary shrink-0 group-hover:border-primary transition-colors ${prod.adultcontent === false ? "blur-[3px]" : ""}`}
           />
           <div>
             <p
