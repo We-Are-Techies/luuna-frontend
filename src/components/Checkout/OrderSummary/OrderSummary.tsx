@@ -91,7 +91,7 @@ export default function OrderSummary({
           <dd>{formatCartPrice(tax)}</dd>
         </div>
         <div className={styles.total}>
-          <dt>Estimated Total</dt>
+          <dt>Grand Total</dt>
           <dd>{formatCartPrice(subtotal + tax + (quantity ? shipping : 0))}</dd>
         </div>
       </dl>
@@ -111,10 +111,7 @@ export default function OrderSummary({
           unoptimized
         />
       </button>
-      <p className={styles.notice} id="checkout-availability">
-        You’ll review and confirm payment in Razorpay.
-      </p>
-      <p className={styles.secureText}>
+      <p className={styles.secureText} id="checkout-availability">
         <Image
           src="/images/checkout/lock.svg"
           alt=""
@@ -122,7 +119,7 @@ export default function OrderSummary({
           height={13}
           unoptimized
         />
-        Secure payment with Razorpay
+        SSL Encrypted Secure Payment
       </p>
       <div className={styles.paymentLogos}>
         {paymentLogos.map(({ name, file, width, height }) => (

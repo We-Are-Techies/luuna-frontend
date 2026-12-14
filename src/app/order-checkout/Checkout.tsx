@@ -188,7 +188,7 @@ export default function Checkout() {
                       required
                       maxLength={80}
                       autoComplete="given-name"
-                      placeholder="First name"
+                      placeholder="Enter your first name"
                     />
                     <CheckoutInput
                       label="Last Name"
@@ -196,7 +196,7 @@ export default function Checkout() {
                       required
                       maxLength={80}
                       autoComplete="family-name"
-                      placeholder="Last name"
+                      placeholder="Enter your last name"
                     />
                     <CheckoutInput
                       label="Mobile Number"
@@ -207,7 +207,7 @@ export default function Checkout() {
                       maxLength={10}
                       title="Enter a 10-digit Indian mobile number"
                       autoComplete="tel"
-                      placeholder="Phone number"
+                      placeholder="Enter your mobile number"
                     />
                     <CheckoutInput
                       label="Email"
@@ -215,7 +215,7 @@ export default function Checkout() {
                       type="email"
                       required
                       autoComplete="email"
-                      placeholder="Email address"
+                      placeholder="Enter your email"
                     />
                   </div>
 
@@ -265,6 +265,7 @@ export default function Checkout() {
                       required
                       pattern="[1-9][0-9]{5}"
                       title="Enter a six-digit Indian pincode"
+                      placeholder="Enter pincode"
                     />
                   </div>
                 </CheckoutSection>

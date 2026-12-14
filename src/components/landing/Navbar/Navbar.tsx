@@ -37,7 +37,26 @@ export default function Navbar({ checkout = false }: { checkout?: boolean }) {
           aria-controls="primary-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+          {menuOpen ? (
+            <X size={23} />
+          ) : checkout ? (
+            <svg
+              width="23"
+              height="23"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="14" y2="18" />
+            </svg>
+          ) : (
+            <Menu size={23} />
+          )}
         </button>
 
         <form className={styles.searchBox} role="search" action="/">
@@ -46,7 +65,7 @@ export default function Navbar({ checkout = false }: { checkout?: boolean }) {
             type="search"
             name="q"
             aria-label="Search collectibles"
-            placeholder={checkout ? "Search toys" : "Find your favorite toy..."}
+            placeholder="Find your favorite toy..."
           />
           <kbd>↵</kbd>
         </form>
@@ -75,21 +94,43 @@ export default function Navbar({ checkout = false }: { checkout?: boolean }) {
               </span>
             )}
           </Link>
-          <Link href="/profile" aria-label="Your account">
-            <UserRound size={21} />
-          </Link>
-          <Link
-            href="/cart"
-            className={styles.cartLink}
-            aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
-          >
-            <ShoppingBag size={21} aria-hidden="true" />
-            {itemCount > 0 && (
-              <span className={styles.cartCount} aria-hidden="true">
-                {itemCount > 99 ? "99+" : itemCount}
-              </span>
-            )}
-          </Link>
+          {checkout ? (
+            <>
+              <Link
+                href="/cart"
+                className={styles.cartLink}
+                aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+              >
+                <ShoppingBag size={21} aria-hidden="true" />
+                {itemCount > 0 && (
+                  <span className={styles.cartCount} aria-hidden="true">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </Link>
+              <Link href="/profile" aria-label="Your account">
+                <UserRound size={21} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/profile" aria-label="Your account">
+                <UserRound size={21} />
+              </Link>
+              <Link
+                href="/cart"
+                className={styles.cartLink}
+                aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+              >
+                <ShoppingBag size={21} aria-hidden="true" />
+                {itemCount > 0 && (
+                  <span className={styles.cartCount} aria-hidden="true">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
