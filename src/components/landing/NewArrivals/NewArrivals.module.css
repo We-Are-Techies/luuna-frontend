@@ -288,7 +288,7 @@
 
 @media (max-width: 600px) {
   .section {
-    padding: 14px 28px 20px;
+    padding: 14px clamp(14px, 5vw, 28px) 20px;
   }
 
   .heading {
