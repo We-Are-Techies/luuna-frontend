@@ -187,23 +187,27 @@ export default function CartPage() {
 
   return (
     <div className={styles.shell}>
-      <Navbar />
+      <Navbar checkout />
       <div className={styles.pattern} aria-hidden="true" />
 
       <div className={styles.body}>
         <main className={styles.page}>
-          <Link href="/" className={styles.backButton}>
-            <Image
-              src="/images/checkout/back-arrow.svg"
-              alt=""
-              width={28}
-              height={20}
-              unoptimized
-            />
-            <span>Back to Home</span>
-          </Link>
-
-          <h1>Your Shopping Cart</h1>
+          <div className={styles.headingRow}>
+            <Link
+              href="/"
+              className={styles.backButton}
+              aria-label="Back to Home"
+            >
+              <Image
+                src="/images/checkout/back-arrow.svg"
+                alt=""
+                width={30}
+                height={22}
+                unoptimized
+              />
+            </Link>
+            <h1>Your Shopping Cart</h1>
+          </div>
           {loading && <CartSkeleton />}
           {error && !loading && (
             <p role="alert" className="mb-4">
@@ -265,7 +269,7 @@ export default function CartPage() {
             </>
           )}
 
-          <ProductSlider title="PAIR IT UP">
+          <ProductSlider title="PAIR'S WITH YOU">
             {pairItems.map((item, idx) => (
               <CartProductCard
                 key={item.id ?? `pair-${idx}`}
@@ -293,7 +297,7 @@ export default function CartPage() {
             ))}
           </ProductSlider>
         </main>
-        <Footer compact />
+        <Footer compact showPaymentStrip />
       </div>
     </div>
   );

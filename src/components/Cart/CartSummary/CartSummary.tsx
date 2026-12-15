@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ShieldCheck, Truck } from "lucide-react";
 
@@ -30,18 +31,18 @@ export default function CartSummary({ items }: { items: CartItemType[] }) {
 
       <div className={styles.row}>
         <span>Estimated Shipping</span>
-        <span>Calculated at checkout</span>
+        <span className={styles.free}>Free</span>
       </div>
 
       <div className={styles.row}>
         <span>Estimated Tax</span>
-        <span>Pending</span>
+        <span>Calculated at checkout</span>
       </div>
 
       <div className={styles.line}></div>
 
       <div className={styles.total}>
-        <span>Total before shipping and tax</span>
+        <span>Total</span>
         <strong>{formatCartPrice(subtotal)}</strong>
       </div>
 
@@ -50,7 +51,14 @@ export default function CartSummary({ items }: { items: CartItemType[] }) {
       )}
       {quantity > 0 && !hasUnavailableItems && (
         <Link href="/order-checkout" className={styles.checkoutButton}>
-          Proceed to Checkout →
+          <span>Proceed to Checkout</span>
+          <Image
+            src="/images/checkout/order-arrow.svg"
+            alt=""
+            width={16}
+            height={16}
+            unoptimized
+          />
         </Link>
       )}
 
@@ -62,7 +70,7 @@ export default function CartSummary({ items }: { items: CartItemType[] }) {
 
         <div className={styles.feature}>
           <Truck />
-          <span>Free Returns</span>
+          <span>Free Delivery</span>
         </div>
       </div>
     </aside>
