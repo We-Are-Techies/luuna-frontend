@@ -42,7 +42,7 @@ jobs:
           context: .
           file: infra/docker/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository }}:latest
+          tags: ghcr.io/we-are-techies/luuna-frontend:latest
           build-args: |
             APP_ENV=development
             NEXT_PUBLIC_API_BASE_URL=${{ secrets.NEXT_PUBLIC_API_BASE_URL }}
