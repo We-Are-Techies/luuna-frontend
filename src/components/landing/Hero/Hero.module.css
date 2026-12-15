@@ -120,17 +120,73 @@
 
 @media (max-width: 700px) {
   .track {
-    min-height: clamp(280px, 78vw, 420px);
+    gap: 8px;
+    min-height: clamp(340px, 118vw, 500px);
+    padding: 0;
   }
 
   .slide {
-    flex-basis: 72%;
-    height: clamp(280px, 78vw, 420px);
+    flex-basis: 100%;
+    height: clamp(340px, 118vw, 500px);
   }
 
   .arrow {
     width: 33px;
     height: 33px;
+  }
+
+  .previous {
+    left: 8px;
+  }
+
+  .next {
+    right: 8px;
+  }
+
+  .photo {
+    object-position: center 18%;
+    transform: translateY(8px) scale(1.03);
+  }
+
+  .shopButton {
+    bottom: 1rem;
+    min-height: 38px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0.55rem 1rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .track {
+    gap: 0;
+    min-height: clamp(360px, 122vw, 460px);
+  }
+
+  .slide {
+    flex-basis: 100%;
+    height: clamp(360px, 122vw, 460px);
+  }
+
+  .arrow {
+    top: auto;
+    bottom: 12px;
+    width: 36px;
+    height: 36px;
+    transform: none;
+  }
+
+  .previous {
+    left: 12px;
+  }
+
+  .next {
+    right: 12px;
+  }
+
+  .shopButton {
+    bottom: 12px;
   }
 }
 

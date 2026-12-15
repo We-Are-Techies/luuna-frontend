@@ -42,6 +42,7 @@ export interface WishlistProduct {
   reservedStock?: number;
   rating?: number;
   productSize?: string | null;
+  adultcontent?: boolean;
   images?: WishlistProductImage[];
   brand?: WishlistBrand | null;
   productCategories?: WishlistProductCategory[];

@@ -47,6 +47,7 @@ interface ProductFormValues {
   slug: string;
   keywords: string;
   productSize?: string;
+  is18Plus: boolean;
 }
 
 interface StatusOption {
@@ -123,6 +124,7 @@ export default function AddProductPage() {
       slug: "",
       keywords: "",
       productSize: "",
+      is18Plus: false,
     },
   });
 
@@ -433,6 +435,7 @@ export default function AddProductPage() {
         rating: 4.5, // initial rating
         statusId: fallbackStatusId,
         categoryIds: cleanedCategoryIds,
+        adultcontent: data.is18Plus,
         keywords: data.keywords
           ? data.keywords
               .split(",")
@@ -921,6 +924,21 @@ export default function AddProductPage() {
                 )}
               </div>
             </div>
+
+            <label className="mt-4 flex items-start gap-2.5 rounded-lg border border-border-custom bg-white p-3 text-sm text-text-custom cursor-pointer select-none">
+              <input
+                type="checkbox"
+                {...register("is18Plus")}
+                className="mt-0.5 rounded border-border-custom text-primary focus:ring-primary h-4 w-4 cursor-pointer accent-primary"
+              />
+              <span>
+                <span className="block font-medium">18+ product</span>
+                <span className="block text-xs text-text-custom/60">
+                  Mark this product as suitable only for customers aged 18 or
+                  older.
+                </span>
+              </span>
+            </label>
 
             <div className="mt-4 flex gap-3">
               <Button

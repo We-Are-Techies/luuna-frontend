@@ -90,7 +90,7 @@ export interface Invoice {
 
 export interface CreateInvoiceDto {
   name?: string;
-  whatsappNumber?: string;
+  mobileNumber?: string;
   address?: string;
   paymentMethodId?: string;
   paymentMethodLabel?: string;
@@ -158,6 +158,13 @@ export const billingService = {
     return unwrap<Invoice>("/billing/invoices", {
       method: "POST",
       body: JSON.stringify(dto),
+    });
+  },
+
+  async sendInvoiceEmail(id: string, email: string): Promise<void> {
+    await unwrap(`/billing/invoices/${encodeURIComponent(id)}/send-email`, {
+      method: "POST",
+      body: JSON.stringify({ email }),
     });
   },
 

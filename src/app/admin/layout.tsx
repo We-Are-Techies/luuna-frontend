@@ -24,7 +24,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <Navbar onMenuToggle={() => setSidebarOpen(true)} />
 
         {/* Content body */}
-        <main className="flex-1 p-6 md:p-8 space-y-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 w-full max-w-7xl mx-auto p-3 sm:p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
           {children}
         </main>
 

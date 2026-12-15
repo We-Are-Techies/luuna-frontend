@@ -12,12 +12,14 @@ interface ProductGalleryProps {
   productId: string;
   productName: string;
   images: string[];
+  imageIsBlurred: boolean;
 }
 
 export const ProductGallery: React.FC<ProductGalleryProps> = ({
   productId,
   productName,
   images,
+  imageIsBlurred,
 }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const { productIds, loading } = useWishlist();
@@ -115,7 +117,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     alt=""
                     fill
                     sizes="72px"
-                    className="object-cover"
+                    className={`object-cover ${imageIsBlurred ? "blur-[1px]" : ""}`}
                     unoptimized
                     priority={idx === 0}
                   />
@@ -213,7 +215,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               alt={`${productName}, image ${selectedIndex + 1}`}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain"
+              className={`object-contain ${imageIsBlurred ? "blur-[1px]" : ""}`}
               unoptimized
               priority
             />

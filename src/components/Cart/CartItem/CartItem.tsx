@@ -47,6 +47,7 @@ export default function CartItem({
             name
           )}
         </h3>
+        <p>Toys</p>
         {availableStock === 0 && <p>Currently unavailable</p>}
         {availableStock > 0 && availableStock < quantity && (
           <p>Only {availableStock} available</p>
