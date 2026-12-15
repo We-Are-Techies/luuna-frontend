@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: ghcr.io/developer-austin-r/luuna-frontend:latest
+    image: ghcr.io/we-are-techies/luuna-frontend:latest
     container_name: luuna-frontend
     env_file:
       - .env
