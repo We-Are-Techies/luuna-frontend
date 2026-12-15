@@ -58,6 +58,11 @@
   filter: none;
 }
 
+.compact .brandColumn .followTitle {
+  font-size: clamp(12px, 1vw, 14px);
+  font-weight: 500;
+}
+
 .compact .subscribe {
   height: 36px;
 }
