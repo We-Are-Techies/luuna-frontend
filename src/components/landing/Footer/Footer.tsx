@@ -237,8 +237,15 @@ export default function Footer({
       )}
 
       <div className={styles.copyright}>
-        All artworks posted on this website are intended as fan art, submitted
-        by independent artists, and are not purported to be official.
+        <p style={{ margin: 0 }}>
+          All artworks posted on this website are intended as fan art, submitted
+          by independent artists, and are not purported to be official.
+        </p>
+        {showPaymentStrip && (
+          <p style={{ margin: "4px 0 0" }}>
+            © 2026 Luuna. All rights reserved.
+          </p>
+        )}
       </div>
     </footer>
   );
