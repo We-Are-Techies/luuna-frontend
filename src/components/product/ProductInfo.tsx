@@ -185,7 +185,7 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
                   onClick={handleIncrement}
                   disabled={quantity >= availableStock}
                   aria-label="Increase quantity"
-                  className="text-white/80 hover:text-white p-1 cursor-pointer transition-colors"
+                  className="bg-white text-black hover:bg-gray-100 disabled:opacity-40 rounded-md p-1 cursor-pointer transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 </button>

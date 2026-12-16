@@ -51,7 +51,7 @@ export default function ProductReviews({ productId }: { productId: string }) {
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <h2
           id="product-reviews-title"
-          className="mb-6 text-2xl font-black uppercase text-white sm:text-3xl"
+          className="mb-6 text-center text-2xl font-black uppercase text-white sm:text-3xl"
         >
           Reviews
         </h2>

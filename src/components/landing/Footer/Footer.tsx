@@ -5,6 +5,14 @@ import { env } from "../../../config/env";
 
 import styles from "./Footer.module.css";
 
+const paymentLogos = [
+  { name: "Paytm", file: "paytm", width: 52, height: 16 },
+  { name: "PhonePe", file: "phonepe", width: 22, height: 22 },
+  { name: "Google Pay", file: "google-pay", width: 52, height: 24 },
+  { name: "Mastercard", file: "mastercard", width: 26, height: 16 },
+  { name: "Visa", file: "visa", width: 50, height: 16 },
+];
+
 const landingAssetsBaseUrl = `${env.s3BaseUrl.replace(/\/$/, "")}/assets/landing-assets`;
 
 const informationLinks = [
@@ -20,10 +28,16 @@ const policyLinks = [
   { label: "Replacement Policy", href: "/replacement-policy" },
 ];
 
-export default function Footer({ compact = false }: { compact?: boolean }) {
+export default function Footer({
+  compact = false,
+  showPaymentStrip = false,
+}: {
+  compact?: boolean;
+  showPaymentStrip?: boolean;
+}) {
   return (
     <footer
-      className={compact ? `${styles.footer} ${styles.compact}` : styles.footer}
+      className={`${styles.footer} ${compact ? styles.compact : ""} ${showPaymentStrip ? styles.productViewFooter : ""}`}
     >
       {!compact && (
         <section className={styles.welcome} aria-labelledby="footer-welcome">
@@ -183,10 +197,47 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
         </section>
       </div>
 
-      <div className={styles.copyright}>
-        All artworks posted on this website are intended as fan art, submitted
-        by independent artists, and are not purported to be official.
-      </div>
+      {showPaymentStrip ? (
+        <div className={styles.bottomBar}>
+          <div className={styles.paymentStrip}>
+            <div className={styles.paymentGroup}>
+              <span>100% Secure Payment</span>
+              <div className={styles.paymentLogos}>
+                {paymentLogos.map(({ name, file, width, height }) => (
+                  <Image
+                    key={file}
+                    src={`/images/checkout/${file}.svg`}
+                    alt={name}
+                    width={width}
+                    height={height}
+                    unoptimized
+                  />
+                ))}
+              </div>
+            </div>
+            <div className={styles.shippingPartner}>
+              <span>Our Shipping Partner</span>
+            </div>
+          </div>
+
+          <div className={styles.copyrightRight}>
+            <p style={{ margin: 0 }}>
+              All artworks posted on this website are intended as fan art,
+              submitted by independent artists, and are not purported to be
+              official.
+            </p>
+            <p style={{ margin: "2px 0 0" }}>Copyright © 2026 Luuna</p>
+          </div>
+        </div>
+      ) : (
+        <div className={styles.copyright}>
+          <p style={{ margin: 0 }}>
+            All artworks posted on this website are intended as fan art,
+            submitted by independent artists, and are not purported to be
+            official.
+          </p>
+        </div>
+      )}
     </footer>
   );
 }

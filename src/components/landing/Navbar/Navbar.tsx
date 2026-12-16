@@ -16,7 +16,13 @@ const links = [
   { href: "#top-picks", label: "Top Picks" },
 ];
 
-export default function Navbar({ checkout = false }: { checkout?: boolean }) {
+export default function Navbar({
+  checkout = false,
+  productView = false,
+}: {
+  checkout?: boolean;
+  productView?: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { cart } = useCart();
   const wishlistCount = useWishlist().productIds.length;
@@ -75,21 +81,43 @@ export default function Navbar({ checkout = false }: { checkout?: boolean }) {
               </span>
             )}
           </Link>
-          <Link href="/profile" aria-label="Your account">
-            <UserRound size={21} />
-          </Link>
-          <Link
-            href="/cart"
-            className={styles.cartLink}
-            aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
-          >
-            <ShoppingBag size={21} aria-hidden="true" />
-            {itemCount > 0 && (
-              <span className={styles.cartCount} aria-hidden="true">
-                {itemCount > 99 ? "99+" : itemCount}
-              </span>
-            )}
-          </Link>
+          {productView ? (
+            <>
+              <Link
+                href="/cart"
+                className={styles.cartLink}
+                aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+              >
+                <ShoppingBag size={21} aria-hidden="true" />
+                {itemCount > 0 && (
+                  <span className={styles.cartCount} aria-hidden="true">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </Link>
+              <Link href="/profile" aria-label="Your account">
+                <UserRound size={21} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/profile" aria-label="Your account">
+                <UserRound size={21} />
+              </Link>
+              <Link
+                href="/cart"
+                className={styles.cartLink}
+                aria-label={`Shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
+              >
+                <ShoppingBag size={21} aria-hidden="true" />
+                {itemCount > 0 && (
+                  <span className={styles.cartCount} aria-hidden="true">
+                    {itemCount > 99 ? "99+" : itemCount}
+                  </span>
+                )}
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
