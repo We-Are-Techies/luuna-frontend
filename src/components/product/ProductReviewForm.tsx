@@ -141,11 +141,11 @@ export default function ProductReviewForm({
         </Link>
       )}
       {session === "error" && (
-        <div>
-          <p>We couldn’t check your sign-in.</p>
+        <p className="mb-3 rounded-lg bg-violet-50 px-3 py-2 text-xs text-violet-950">
+          Reviews service is currently unavailable.{" "}
           <button
             type="button"
-            className="mt-2 font-semibold underline"
+            className="font-semibold underline"
             onClick={() => {
               setSession("loading");
               setSessionRetry((value) => value + 1);
@@ -153,7 +153,7 @@ export default function ProductReviewForm({
           >
             Try again
           </button>
-        </div>
+        </p>
       )}
       {status === "submitted" && (
         <p
@@ -164,10 +164,10 @@ export default function ProductReviewForm({
           it.
         </p>
       )}
-      {session === "signed-in" && status !== "submitted" && (
+      {status !== "submitted" && (
         <form onSubmit={handleSubmit}>
           <fieldset
-            disabled={status === "submitting"}
+            disabled={status === "submitting" || session !== "signed-in"}
             className="grid min-w-0 gap-4"
           >
             <div

@@ -38,7 +38,7 @@ export default function Footer({
 }) {
   return (
     <footer
-      className={compact ? `${styles.footer} ${styles.compact}` : styles.footer}
+      className={`${styles.footer} ${compact ? styles.compact : ""} ${showPaymentStrip ? styles.productViewFooter : ""}`}
     >
       {!compact && (
         <section className={styles.welcome} aria-labelledby="footer-welcome">
@@ -212,41 +212,47 @@ export default function Footer({
         </section>
       </div>
 
-      {showPaymentStrip && (
-        <div className={styles.paymentStrip}>
-          <div className={styles.paymentGroup}>
-            <span>100% Secure Payment</span>
-            <div className={styles.paymentLogos}>
-              {paymentLogos.map(({ name, file, width, height }) => (
-                <Image
-                  key={file}
-                  src={`/images/checkout/${file}.svg`}
-                  alt={name}
-                  width={width}
-                  height={height}
-                  unoptimized
-                />
-              ))}
+      {showPaymentStrip ? (
+        <div className={styles.bottomBar}>
+          <div className={styles.paymentStrip}>
+            <div className={styles.paymentGroup}>
+              <span>100% Secure Payment</span>
+              <div className={styles.paymentLogos}>
+                {paymentLogos.map(({ name, file, width, height }) => (
+                  <Image
+                    key={file}
+                    src={`/images/checkout/${file}.svg`}
+                    alt={name}
+                    width={width}
+                    height={height}
+                    unoptimized
+                  />
+                ))}
+              </div>
+            </div>
+            <div className={styles.shippingPartner}>
+              <span>Our Shipping Partner</span>
             </div>
           </div>
-          <div className={styles.shippingPartner}>
-            <span>Our Shipping Partner</span>
-            <Truck size={18} aria-hidden="true" />
+
+          <div className={styles.copyrightRight}>
+            <p style={{ margin: 0 }}>
+              All artworks posted on this website are intended as fan art,
+              submitted by independent artists, and are not purported to be
+              official.
+            </p>
+            <p style={{ margin: "2px 0 0" }}>Copyright © 2026 Luuna</p>
           </div>
         </div>
-      )}
-
-      <div className={styles.copyright}>
-        <p style={{ margin: 0 }}>
-          All artworks posted on this website are intended as fan art, submitted
-          by independent artists, and are not purported to be official.
-        </p>
-        {showPaymentStrip && (
-          <p style={{ margin: "4px 0 0" }}>
-            © 2026 Luuna. All rights reserved.
+      ) : (
+        <div className={styles.copyright}>
+          <p style={{ margin: 0 }}>
+            All artworks posted on this website are intended as fan art,
+            submitted by independent artists, and are not purported to be
+            official.
           </p>
-        )}
-      </div>
+        </div>
+      )}
     </footer>
   );
 }
