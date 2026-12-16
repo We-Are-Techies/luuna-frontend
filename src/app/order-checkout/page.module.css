@@ -87,6 +87,8 @@
 
 .stateSelect {
   min-width: 0;
+  padding-inline: 14px 10px;
+  font-size: 14px;
   text-overflow: ellipsis;
 }
 
@@ -111,8 +113,8 @@
 }
 
 .locationRow {
-  grid-template-columns: minmax(0, 2.1fr) repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(155px, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
 }
 
 .addressRow,
@@ -140,13 +142,14 @@
     background-size: 100% 1100px;
   }
 
-  .twoColumn,
-  .locationRow {
-    gap: 16px 12px;
+  .twoColumn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
   .locationRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    grid-template-columns: minmax(150px, 1.25fr) minmax(0, 1fr);
   }
 
   .locationRow > :first-child {
@@ -156,11 +159,5 @@
   .addressRow,
   .locationRow {
     margin-top: 16px;
-  }
-}
-
-@media (max-width: 370px) {
-  .twoColumn {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

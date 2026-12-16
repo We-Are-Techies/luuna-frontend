@@ -142,3 +142,27 @@
     flex-basis: 100%;
   }
 }
+
+@keyframes mobileReviewSlide {
+  0% {
+    opacity: 0;
+    transform: translateX(35%);
+  }
+
+  12%,
+  82% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(-35%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centerCard {
+    animation: none;
+  }
+}

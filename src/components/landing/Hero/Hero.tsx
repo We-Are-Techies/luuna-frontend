@@ -46,10 +46,15 @@ export default function Hero() {
     const viewport = viewportRef.current;
     if (!viewport) return;
 
-    const isMobile = window.matchMedia("(max-width: 700px)").matches;
+    const firstSlide = viewport.querySelector<HTMLElement>("article");
+    const track = viewport.querySelector<HTMLElement>("div");
+    const slideWidth = firstSlide?.offsetWidth ?? viewport.clientWidth;
+    const trackGap = track
+      ? Number.parseFloat(getComputedStyle(track).columnGap) || 0
+      : 0;
 
     viewport.scrollBy({
-      left: direction * viewport.clientWidth * (isMobile ? 0.72 : 0.67),
+      left: direction * (slideWidth + trackGap),
       behavior: "smooth",
     });
   };

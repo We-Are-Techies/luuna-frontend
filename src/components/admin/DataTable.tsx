@@ -54,14 +54,14 @@ export function DataTable<T extends { id: string | number }>({
   }
 
   return (
-    <div className="w-full max-h-[calc(100vh-380px)] overflow-auto bg-white rounded-xl border border-border-custom shadow-xs">
-      <table className="w-full text-left border-collapse text-xs text-text-custom">
+    <div className="w-full max-h-[calc(100vh-300px)] min-w-0 overflow-auto overscroll-contain bg-white rounded-xl border border-border-custom shadow-xs">
+      <table className="w-full min-w-max text-left border-collapse text-xs text-text-custom">
         <thead className="sticky top-0 z-10 bg-bg-secondary">
           <tr className="bg-bg-secondary border-b border-border-custom font-semibold text-text-custom/70">
             {columns.map((col) => (
               <th
                 key={String(col.key)}
-                className={`px-6 py-4 select-none ${
+                className={`px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap select-none ${
                   col.sortable
                     ? "cursor-pointer hover:bg-border-custom/50 hover:text-text-custom transition-all"
                     : ""
@@ -104,7 +104,7 @@ export function DataTable<T extends { id: string | number }>({
                 return (
                   <td
                     key={String(col.key)}
-                    className="px-6 py-4 text-xs align-middle"
+                    className="px-3 sm:px-6 py-3 sm:py-4 text-xs align-middle whitespace-nowrap"
                   >
                     {col.render
                       ? col.render(cellValue, item)

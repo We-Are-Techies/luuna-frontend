@@ -43,7 +43,26 @@ export default function Navbar({
           aria-controls="primary-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+          {menuOpen ? (
+            <X size={23} />
+          ) : checkout ? (
+            <svg
+              width="23"
+              height="23"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="14" y2="18" />
+            </svg>
+          ) : (
+            <Menu size={23} />
+          )}
         </button>
 
         <form className={styles.searchBox} role="search" action="/">
@@ -52,7 +71,7 @@ export default function Navbar({
             type="search"
             name="q"
             aria-label="Search collectibles"
-            placeholder={checkout ? "Search toys" : "Find your favorite toy..."}
+            placeholder="Find your favorite toy..."
           />
           <kbd>↵</kbd>
         </form>

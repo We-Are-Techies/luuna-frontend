@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Truck } from "lucide-react";
 
 import { env } from "../../../config/env";
 
@@ -105,7 +106,16 @@ export default function Footer({
           <p className={styles.followTitle}>Follow Us</p>
           <div className={styles.socialLinks} aria-label="Social media links">
             <a href="#facebook" aria-label="Facebook">
-              f
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5H16.8V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3Z" />
+              </svg>
             </a>
             <a href="#instagram" aria-label="Instagram">
               <svg
@@ -131,12 +141,17 @@ export default function Footer({
                 />
               </svg>
             </a>
-            <a
-              href="#x"
-              aria-label="X"
-              style={{ height: "16px", width: "16px" }}
-            >
-              X
+            <a href="#x" aria-label="X">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.3L6.6 22H3.5l7.2-8.3L1 2h6.3l4.3 5.7L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z" />
+              </svg>
             </a>
             <a href="#whatsapp" aria-label="WhatsApp">
               <svg

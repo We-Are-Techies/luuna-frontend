@@ -339,8 +339,7 @@
 }
 
 .socialLinks a:first-child {
-  background: #170c20;
-  color: #eadff0;
+  color: #170c20;
 }
 
 .socialLinks a:hover {
@@ -464,12 +463,23 @@
 }
 
 .copyright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   padding: 6px 18px;
   background: #f4f1f5;
   color: #29202e;
   font-size: 0.5rem;
   line-height: 1.35;
   text-align: center;
+}
+
+.copyrightYear {
+  color: #29202e;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 @media (max-width: 820px) {
@@ -479,15 +489,107 @@
   }
 
   .footerContent {
-    grid-template-columns: minmax(180px, 1.5fr) repeat(2, minmax(105px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 16px;
+  }
+
+  .brandColumn {
+    grid-column: 1 / -1;
+  }
+
+  .footerColumn {
+    display: contents;
+  }
+
+  .footerColumn:nth-of-type(1) h2 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .footerColumn:nth-of-type(1) a {
+    grid-column: 1;
+    margin: 0;
+  }
+
+  .footerColumn:nth-of-type(1) a:nth-of-type(1) {
+    grid-row: 3;
+  }
+
+  .footerColumn:nth-of-type(1) a:nth-of-type(2) {
+    grid-row: 4;
+  }
+
+  .footerColumn:nth-of-type(1) a:nth-of-type(3) {
+    grid-row: 5;
+  }
+
+  .footerColumn:nth-of-type(2) h2 {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .footerColumn:nth-of-type(2) a {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(1) {
+    grid-row: 3;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(2) {
+    grid-row: 4;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(3) {
+    grid-row: 5;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(4) {
+    grid-row: 6;
   }
 
   .support {
-    grid-column: 2 / 4;
+    display: contents;
+  }
+
+  .support h2 {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .support > a {
+    grid-column: 3;
+    margin: 0;
+  }
+
+  .support > a:nth-of-type(1) {
+    grid-row: 3;
+  }
+
+  .support > a:nth-of-type(2) {
+    grid-row: 4;
+  }
+
+  .subscribe {
+    grid-column: 1 / -1;
+    grid-row: 7;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
   }
 }
 
 @media (max-width: 580px) {
+  .mobileBreak {
+    display: block;
+  }
+
+  .brandColumn > p {
+    max-width: 100%;
+    width: 100%;
+  }
+
   .welcome,
   .footerContent {
     width: calc(100% - 32px);
@@ -524,14 +626,98 @@
   }
 
   .footerContent {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 16px;
-    padding: 8px 0 24px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 16px;
+    padding: 8px 0 20px;
   }
 
-  .brandColumn,
-  .support {
+  .brandColumn {
     grid-column: 1 / -1;
+  }
+
+  .footerColumn {
+    display: contents;
+  }
+
+  .footerColumn:nth-of-type(1) h2 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .footerColumn:nth-of-type(1) a {
+    grid-column: 1;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .footerColumn:nth-of-type(1) a:nth-of-type(1) {
+    grid-row: 3;
+  }
+
+  .footerColumn:nth-of-type(1) a:nth-of-type(2) {
+    grid-row: 4;
+  }
+
+  .footerColumn:nth-of-type(1) a:nth-of-type(3) {
+    grid-row: 5;
+  }
+
+  .footerColumn:nth-of-type(2) h2 {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .footerColumn:nth-of-type(2) a {
+    grid-column: 2;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(1) {
+    grid-row: 3;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(2) {
+    grid-row: 4;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(3) {
+    grid-row: 5;
+  }
+
+  .footerColumn:nth-of-type(2) a:nth-of-type(4) {
+    grid-row: 6;
+  }
+
+  .support {
+    display: contents;
+  }
+
+  .support h2 {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .support > a {
+    grid-column: 3;
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .support > a:nth-of-type(1) {
+    grid-row: 3;
+  }
+
+  .support > a:nth-of-type(2) {
+    grid-row: 4;
+  }
+
+  .subscribe {
+    grid-column: 1 / -1;
+    grid-row: 7;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
   }
 
   .footerColumn h2,
@@ -582,7 +768,8 @@
   }
 
   .copyright {
-    font-size: 0.55rem;
+    font-size: clamp(0.5rem, 2.4vw, 0.55rem);
+    padding-inline: 10px;
   }
 }
 
