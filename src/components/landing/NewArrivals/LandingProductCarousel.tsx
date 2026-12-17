@@ -1,4 +1,8 @@
 import { apiClient } from "@/services/api-client";
+import {
+  getCategoryCatalog,
+  getProductImages,
+} from "@/services/storefront-products";
 
 import { type ArrivalProduct, ProductCarousel } from "./NewArrivals";
 
@@ -59,26 +63,49 @@ const sections = {
 export default async function LandingProductCarousel({
   section,
   productId,
+  categorySlug,
 }: {
   section: keyof typeof sections;
   productId?: string;
+  categorySlug?: string;
 }) {
   const { title, empty, unavailable } = sections[section];
   let products: ArrivalProduct[] = [];
   let emptyMessage = empty;
 
   try {
-    const apiPath =
-      section === "related" && productId
-        ? `/products/${encodeURIComponent(productId)}/related`
-        : `/products/${section}`;
-
-    const { data } = await apiClient<{ data: LandingProduct[] }>(apiPath, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-
-    products = data.map(toProductCard);
+    if (section === "related") {
+      if (categorySlug) {
+        const catalog = await getCategoryCatalog(
+          categorySlug,
+          new URLSearchParams({ page: "1" }),
+        );
+        products = (catalog?.products ?? [])
+          .filter((product) => product.id !== productId)
+          .map((product) =>
+            toProductCard({
+              id: product.id,
+              name: product.name,
+              shortDescription: null,
+              basePrice: Number(product.basePrice),
+              finalPrice: Number(product.finalPrice),
+              imageUrl: getProductImages(product)[0] ?? null,
+              ...(product.adultcontent === undefined
+                ? {}
+                : { adultcontent: product.adultcontent }),
+            }),
+          );
+      }
+    } else {
+      const { data } = await apiClient<{ data: LandingProduct[] }>(
+        `/products/${section}`,
+        {
+          cache: "no-store",
+          signal: AbortSignal.timeout(5000),
+        },
+      );
+      products = data.map(toProductCard);
+    }
   } catch (error) {
     console.error(`Failed to load ${section}`, error);
     emptyMessage = unavailable;

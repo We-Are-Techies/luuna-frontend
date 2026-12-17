@@ -880,7 +880,7 @@ export default function EditProductPage() {
                   <img
                     src={images[0].imageUrl}
                     alt={watchedName}
-                    className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${watchedIs18Plus ? "" : "blur-[6px]"}`}
+                    className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${watchedIs18Plus ? "blur-[6px]" : ""}`}
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center text-text-custom/30 gap-2">

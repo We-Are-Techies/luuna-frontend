@@ -15,6 +15,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTarget = searchParams.get("redirect") || "";
+  const googleError = searchParams.get("google");
   const activeTab: AuthTabType =
     pathname === "/register" ? "register" : "login";
 
@@ -75,6 +76,13 @@ export function LoginForm() {
                 : "Fill in your details to create a new account"}
           </p>
 
+          {googleError && !isForgotPassword && (
+            <div className="error-banner" role="alert">
+              {googleError === "unavailable"
+                ? "Google sign-in is not configured yet."
+                : "Google sign-in could not be completed. Try again or sign in with your email."}
+            </div>
+          )}
           {state?.error && !isForgotPassword && (
             <div className="error-banner">{state.error}</div>
           )}
