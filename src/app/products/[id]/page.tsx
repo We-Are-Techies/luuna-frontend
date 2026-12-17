@@ -106,6 +106,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         pc.category?.name?.toLowerCase().includes("batman") ||
         pc.category?.name?.toLowerCase().includes("dc"),
     );
+  const categorySlug = product.productCategories?.[0]?.category?.slug;
 
   return (
     <div className="min-h-screen bg-[#10051b] flex flex-col font-sans text-white">
@@ -139,7 +140,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
         </div>
 
-        <RelatedItems productId={product.id} />
+        <RelatedItems
+          productId={product.id}
+          {...(categorySlug ? { categorySlug } : {})}
+        />
 
         <ProductReviews key={product.id} productId={product.id} />
       </main>

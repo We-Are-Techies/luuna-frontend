@@ -2,13 +2,18 @@ import LandingProductCarousel from "@/components/landing/NewArrivals/LandingProd
 
 interface RelatedItemsProps {
   productId: string;
+  categorySlug?: string;
 }
 
-export function RelatedItems({ productId }: RelatedItemsProps) {
+export function RelatedItems({ productId, categorySlug }: RelatedItemsProps) {
   return (
     <div className="w-full flex flex-col">
       {/* RELATED ITEMS Carousel */}
-      <LandingProductCarousel section="related" productId={productId} />
+      <LandingProductCarousel
+        section="related"
+        productId={productId}
+        {...(categorySlug ? { categorySlug } : {})}
+      />
 
       {/* ACCESSORIES Carousel */}
       <LandingProductCarousel section="accessories" />

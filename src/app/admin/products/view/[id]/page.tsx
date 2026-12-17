@@ -78,6 +78,7 @@ export default function ViewProductPage() {
             salePrice: p.discountPrice ? Number(p.discountPrice) : undefined,
             stock: p.stock,
             status: p.status?.slug || "active",
+            adultcontent: p.adultcontent === true,
             image:
               p.images?.[0]?.imageUrl ||
               "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
@@ -187,7 +188,7 @@ export default function ViewProductPage() {
               <img
                 src={product.image}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className={`w-full h-full object-cover ${product.adultcontent ? "blur-[6px]" : ""}`}
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
                     "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80";
