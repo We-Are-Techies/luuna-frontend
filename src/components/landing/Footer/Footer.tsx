@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Truck } from "lucide-react";
 
 import { env } from "../../../config/env";
 
