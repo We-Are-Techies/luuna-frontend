@@ -1,4 +1,10 @@
 export interface Product {
+  inventories?: {
+    id: string;
+    warehouse: string;
+    totalStock: number;
+    reservedStock: number;
+  }[];
   id: string;
   name: string;
   sku: string;
@@ -63,6 +69,7 @@ export interface Customer {
 }
 
 export interface InventoryItem {
+  productId?: string;
   id: string;
   productName: string;
   sku: string;
