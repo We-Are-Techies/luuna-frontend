@@ -40,6 +40,9 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
   const basePrice = Number(product.basePrice);
   const finalPrice = Number(product.finalPrice);
   const description = product.description ?? "";
+  const tagline = shortDescription?.trim();
+  const hasTagline =
+    tagline && tagline.toLocaleLowerCase() !== name.trim().toLocaleLowerCase();
 
   const handleDecrement = () => {
     if (quantity > 1) {
@@ -79,9 +82,9 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
             18+ · Adults only
           </p>
         )}
-        {shortDescription && (
+        {hasTagline && (
           <p className="text-gray-300 italic text-xs sm:text-sm md:text-base mt-1 sm:mt-1.5 font-normal">
-            {shortDescription}
+            {tagline}
           </p>
         )}
       </div>

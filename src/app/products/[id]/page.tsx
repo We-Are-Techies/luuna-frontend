@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import Footer from "@/components/landing/Footer/Footer";
 import LoginOfferBar from "@/components/landing/LoginOfferBar/LoginOfferBar";
 import Navbar from "@/components/landing/Navbar/Navbar";
-import BatmanBanner from "@/components/product/BatmanBanner";
+import ProductCharacterBanner from "@/components/product/ProductCharacterBanner";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductInfo from "@/components/product/ProductInfo";
 import ProductReviews from "@/components/product/ProductReviews";
@@ -98,21 +98,27 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const isBatman =
     product.name?.toLowerCase().includes("batman") ||
     product.brand?.name?.toLowerCase().includes("batman") ||
-    product.brand?.name?.toLowerCase().includes("dc") ||
     product.productCategories?.some(
       (pc) =>
         pc.category?.slug?.toLowerCase().includes("batman") ||
-        pc.category?.slug?.toLowerCase().includes("dc") ||
-        pc.category?.name?.toLowerCase().includes("batman") ||
-        pc.category?.name?.toLowerCase().includes("dc"),
-    );
+        pc.category?.name?.toLowerCase().includes("batman"),
+    ) ||
+    false;
   const categorySlug = product.productCategories?.[0]?.category?.slug;
+  const productImages = getProductImages(product);
+  const characterTitle =
+    product.name.split(/\s+[-–—|]\s+/)[0]?.trim() || product.name;
 
   return (
     <div className="min-h-screen bg-[#10051b] flex flex-col font-sans text-white">
       <LoginOfferBar />
-      <Navbar productView />
-      {isBatman && <BatmanBanner />}
+      <Navbar productPage />
+      <ProductCharacterBanner
+        title={characterTitle}
+        image={productImages[0]}
+        isBatman={isBatman}
+        imageIsBlurred={product.adultcontent === false}
+      />
       <main className="flex-1 w-full">
         {isPreview && (
           <div
@@ -131,7 +137,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               key={product.id}
               productId={product.id}
               productName={product.name}
-              images={getProductImages(product)}
+              images={productImages}
               imageIsBlurred={product.adultcontent === false}
             />
           </div>

@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Heart, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 
 import { useWishlist } from "@/hooks/use-wishlist";
 import { addToWishlistApi, removeFromWishlistApi } from "@/services/wishlist";
@@ -135,17 +135,23 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             <button
               onClick={handlePrev}
               aria-label="Previous product image"
-              className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-xs text-white flex items-center justify-center transition-all duration-150 cursor-pointer shadow-md"
+              className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 bg-transparent text-white flex items-center justify-center transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
             >
-              <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+              <ChevronLeft
+                className="w-6 h-6 sm:w-8 sm:h-8 drop-shadow-sm"
+                aria-hidden="true"
+              />
             </button>
 
             <button
               onClick={handleNext}
               aria-label="Next product image"
-              className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-xs text-white flex items-center justify-center transition-all duration-150 cursor-pointer shadow-md"
+              className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 bg-transparent text-white flex items-center justify-center transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-white cursor-pointer"
             >
-              <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+              <ChevronRight
+                className="w-6 h-6 sm:w-8 sm:h-8 drop-shadow-sm"
+                aria-hidden="true"
+              />
             </button>
           </>
         )}
@@ -161,16 +167,16 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             aria-label={
               isWishlisted ? "Remove from wishlist" : "Add to wishlist"
             }
-            className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-transform active:scale-90 shadow-lg cursor-pointer ${
+            className={`size-8 sm:size-9 rounded-full bg-white flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
               isWishlisted
-                ? "bg-purple-600 text-white"
-                : "bg-[#D8B4E2] text-[#4A154B] hover:bg-[#e0c3e8]"
+                ? "text-[#8c67ac] ring-2 ring-[#8c67ac]"
+                : "text-[#8c67ac] hover:bg-[#f7f1fa]"
             }`}
           >
             <Heart
-              className={`w-3.5 h-3.5 sm:w-5 sm:h-5 ${
-                isWishlisted ? "fill-white" : "text-[#541B5C]"
-              }`}
+              className="size-5 sm:size-6 fill-current"
+              strokeWidth={1.5}
+              aria-hidden="true"
             />
           </button>
 
@@ -180,9 +186,21 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
             type="button"
             aria-label="Share product"
             aria-expanded={manualShareUrl !== null}
-            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white text-gray-800 hover:bg-gray-100 flex items-center justify-center transition-transform active:scale-90 shadow-lg cursor-pointer"
+            className="size-8 sm:size-9 rounded-full bg-white text-[#30243d] hover:bg-gray-100 flex items-center justify-center transition-transform active:scale-90 cursor-pointer"
           >
-            <Send className="w-3.5 h-3.5 sm:w-5 sm:h-5 -translate-x-0.5 translate-y-0.5 text-gray-700" />
+            <svg
+              className="size-5 sm:size-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 4.5 15.1 20c-.3.7-1.3.7-1.6 0l-3.1-7.1-7.1-4.1c-.7-.4-.5-1.5.3-1.6L20 3.4c.7-.1 1.2.4 1 1.1Z" />
+              <path d="m10.4 12.9 8.4-7.6" />
+            </svg>
           </button>
           {manualShareUrl && (
             <div className="absolute right-0 top-full mt-2 w-64 max-w-[75vw] rounded-lg bg-white p-3 text-gray-900 shadow-lg">

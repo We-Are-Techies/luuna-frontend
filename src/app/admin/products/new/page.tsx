@@ -32,6 +32,7 @@ import { uploadImage } from "@/services/media-upload";
 
 interface ProductFormValues {
   name: string;
+  shortDescription: string;
   sku: string;
   categoryIds: string[];
   brandId: string;
@@ -109,6 +110,7 @@ export default function AddProductPage() {
   } = useForm<ProductFormValues>({
     defaultValues: {
       name: "",
+      shortDescription: "",
       sku: "",
       categoryIds:
         categories.length > 0 && categories[0] ? [categories[0].id] : [],
@@ -416,7 +418,7 @@ export default function AddProductPage() {
         name: data.name,
         sku: data.sku,
         slug: data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        shortDescription: data.name,
+        shortDescription: data.shortDescription.trim(),
         productSize: data.productSize || undefined,
         description: data.description,
         brandName: data.brandName ? data.brandName.trim() : undefined,
@@ -681,6 +683,11 @@ export default function AddProductPage() {
                 {...register("name", { required: "Product title is required" })}
                 error={errors.name?.message}
                 placeholder="e.g. Silk V-Neck Dress"
+              />
+              <Input
+                label="Product Tagline"
+                {...register("shortDescription")}
+                placeholder="e.g. Gotham’s Eternal Duel"
               />
               <div>
                 <label className="text-xs font-semibold text-text-custom/80 uppercase tracking-wider block mb-1.5">

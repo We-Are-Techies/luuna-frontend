@@ -31,6 +31,7 @@ import { uploadImage } from "@/services/media-upload";
 
 interface ProductFormValues {
   name: string;
+  shortDescription: string;
   sku: string;
   categoryIds: string[];
   brandId: string;
@@ -138,6 +139,7 @@ export default function EditProductPage() {
         if (prod) {
           reset({
             name: prod.name,
+            shortDescription: prod.shortDescription || "",
             sku: prod.sku,
             categoryIds: prod.productCategories
               ? prod.productCategories.map((pc: any) => pc.categoryId)
@@ -451,7 +453,7 @@ export default function EditProductPage() {
         name: data.name,
         sku: data.sku,
         slug: data.slug || data.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-        shortDescription: data.name,
+        shortDescription: data.shortDescription.trim(),
         productSize: data.productSize || undefined,
         description: data.description,
         brandName: data.brandName ? data.brandName.trim() : undefined,
@@ -713,6 +715,11 @@ export default function EditProductPage() {
                 label="Product Title"
                 {...register("name", { required: "Product title is required" })}
                 error={errors.name?.message}
+              />
+              <Input
+                label="Product Tagline"
+                {...register("shortDescription")}
+                placeholder="e.g. Gotham’s Eternal Duel"
               />
               <div>
                 <label className="text-xs font-semibold text-text-custom/80 uppercase tracking-wider block mb-1.5">
