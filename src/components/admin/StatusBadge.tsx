@@ -26,7 +26,6 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
       return <Badge variant="warning">{status}</Badge>;
 
     case "cancelled":
-    case "refunded":
     case "out of stock":
     case "expired":
     case "suspended":

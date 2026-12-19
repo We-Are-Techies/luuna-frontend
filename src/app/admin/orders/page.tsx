@@ -54,6 +54,7 @@ export default function OrdersPage() {
       if (res && Array.isArray(res.data)) {
         const mapped: Order[] = res.data.map((o: any) => ({
           id: o.id,
+          orderNumber: o.orderNumber,
           customerName: o.user?.name || "Anonymous",
           email: o.user?.email || "",
           itemsCount:
@@ -165,6 +166,7 @@ export default function OrdersPage() {
   // Filter & Paginate
   const filteredOrders = orders.filter((o) => {
     const matchSearch =
+      o.orderNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       o.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       o.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (o.trackingId &&
@@ -219,9 +221,12 @@ export default function OrdersPage() {
     {
       key: "id",
       label: "Order ID",
-      render: (val) => (
+      render: (val, row) => (
         <span className="font-bold text-text-custom font-mono">
-          ORD-{val.substring(0, 4).toUpperCase()}
+          {row.orderNumber ?? val}
+          {row.paymentStatus === "not_required" && (
+            <span className="block text-primary">Replacement</span>
+          )}
         </span>
       ),
     },
@@ -375,7 +380,6 @@ export default function OrdersPage() {
                     { value: "all", label: "All Payments" },
                     { value: "paid", label: "Paid" },
                     { value: "unpaid", label: "Unpaid" },
-                    { value: "refunded", label: "Refunded" },
                   ]}
                 />
               </Filters>
