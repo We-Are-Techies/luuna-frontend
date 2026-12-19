@@ -73,6 +73,8 @@ export function proxy(request: NextRequest) {
       return res;
     }
 
+    if (lowerPathname.startsWith("/admin/replacements") && role !== "admin")
+      return NextResponse.redirect(new URL("/", request.url));
     // Only admin and billing user roles can access /admin routes
     if (!isAdminRole && !isBillingUser) {
       return NextResponse.redirect(new URL("/", request.url));

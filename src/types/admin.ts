@@ -29,13 +29,14 @@ export interface Category {
 }
 
 export interface Order {
+  orderNumber?: string;
   id: string;
   customerName: string;
   email: string;
   itemsCount: number;
   total: number;
   status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
-  paymentStatus: "paid" | "unpaid" | "refunded";
+  paymentStatus: "paid" | "unpaid" | "not_required";
   date: string;
   shippingMethod: string;
   trackingId?: string;
