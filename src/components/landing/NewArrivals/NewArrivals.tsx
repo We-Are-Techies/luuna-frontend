@@ -68,9 +68,7 @@ export function ProductCard({
             loading="lazy"
             unoptimized={!product.image.startsWith("/")}
             onError={() => setFailedImage(product.image)}
-            className={
-              product.adultcontent === false ? "blur-[1px]" : undefined
-            }
+            className={product.adultcontent === true ? "blur-[6px]" : undefined}
           />
         ) : product.variant ? (
           <CollectibleFigure
