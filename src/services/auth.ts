@@ -1,6 +1,7 @@
 import { logoutAction } from "@/app/actions/auth";
 
 import { apiClient } from "./api-client";
+import { refreshSession, sessionStarted, stopSession } from "./session";
 
 export interface MenuNode {
   id: string;
@@ -44,6 +45,7 @@ export async function loginApi(payload: LoginPayload): Promise<AuthUser> {
     method: "POST",
     body: JSON.stringify(payload),
   });
+  sessionStarted();
   return {
     ...res.data.user,
     permissions: res.data.permissions ?? [],
@@ -54,21 +56,13 @@ export async function loginApi(payload: LoginPayload): Promise<AuthUser> {
 /**
  * Refreshes tokens using the HttpOnly refresh token cookie.
  */
-export async function refreshTokenApi(): Promise<AuthUser> {
-  const res = await apiClient<AuthApiResponse>("/auth/refresh", {
-    method: "POST",
-  });
-  return {
-    ...res.data.user,
-    permissions: res.data.permissions ?? [],
-    menus: res.data.menus ?? [],
-  };
-}
+export const refreshTokenApi = refreshSession;
 
 /**
  * Logs the user out. Clears all auth cookies on Next.js server, backend, and browser.
  */
 export async function logoutApi(): Promise<void> {
+  await stopSession();
   // 1. Clear Next.js server cookie store
   try {
     await logoutAction();
