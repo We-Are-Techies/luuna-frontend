@@ -1,22 +1,15 @@
 import { appConfig } from "@/config";
 
-export class ApiRequestError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-    this.name = "ApiRequestError";
-  }
-}
+import { ApiRequestError, sessionFetch } from "./session";
 
+export { ApiRequestError };
 export async function apiClient<TResponse>(
   path: string,
   init?: RequestInit,
 ): Promise<TResponse> {
   const isFormData =
     typeof FormData !== "undefined" && init?.body instanceof FormData;
-  const response = await fetch(`${appConfig.apiBaseUrl}${path}`, {
+  const response = await sessionFetch(`${appConfig.apiBaseUrl}${path}`, {
     ...init,
     credentials: "include", // Always send HttpOnly cookies
     headers: {
