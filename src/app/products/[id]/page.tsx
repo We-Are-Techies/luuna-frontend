@@ -132,7 +132,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               productId={product.id}
               productName={product.name}
               images={getProductImages(product)}
-              imageIsBlurred={product.adultcontent === false}
+              imageIsBlurred={product.adultcontent === true}
             />
           </div>
           <div className="lg:col-span-5 min-w-0">

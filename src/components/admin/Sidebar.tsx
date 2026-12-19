@@ -231,6 +231,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   const hasMenus = user?.menus && user.menus.length > 0;
   const flatMenus = hasMenus ? getFlatMenus(user!.menus) : [];
+  const isAdmin = user?.role?.toLowerCase() === "admin";
   const hasUserReviewMenu = flatMenus.some((node) =>
     ["user-review", "user-reviews", "reviews"].includes(node.slug),
   );
@@ -277,7 +278,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           {hasMenus
             ? [
                 ...flatMenus.map((node) => renderMenuNode(node)),
-                !hasUserReviewMenu && (
+                isAdmin && !hasUserReviewMenu && (
                   <NavItem
                     key="user-review"
                     name="User Review"

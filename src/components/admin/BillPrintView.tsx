@@ -47,25 +47,6 @@ export function BillPrintView({
     }
   };
 
-  /* WhatsApp sharing is disabled in billing.
-  const mobile = bill.customerMobile ?? "";
-  let whatsappUrl: string | undefined;
-  // Billing saves the number with its country code. WhatsApp expects digits only.
-  if (invoiceUrl && /^\+[1-9]\d{7,14}$/.test(mobile)) {
-    const name = bill.customerName?.trim();
-    const message = [
-      name ? `Hi ${name}!` : "Hi there!",
-      "Thank you for shopping with Luuna! We hope you love your purchase.",
-      `Bill ${bill.billNumber} · Total ${fmt(bill.totalAmount)}`,
-      "View or download your invoice:",
-      invoiceUrl,
-      "",
-      "Need a hand? Just reply here and we'll be happy to help.",
-    ].join("\n");
-    whatsappUrl = `https://wa.me/${mobile.slice(1)}?text=${encodeURIComponent(message)}`;
-  }
-  */
-
   const handleDownload = () => {
     const w = window.open("", "_blank")!;
     w.document.write(`
@@ -78,8 +59,10 @@ export function BillPrintView({
         .center { text-align: center; }
         .divider { border-top: 1px dashed #000; margin: 8px 0; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { font-size: 11px; padding: 3px 0; }
+        th, td { font-size: 11px; padding: 4px; vertical-align: top; }
+        .center { text-align: center; }
         .right { text-align: right; }
+        .nowrap { white-space: nowrap; }
         .bold { font-weight: bold; }
         .total-row td { font-size: 14px; font-weight: bold; }
         @media print { button { display: none; } }
@@ -95,14 +78,14 @@ export function BillPrintView({
       ${bill.customerMobile ? `<p>Mobile: ${bill.customerMobile}</p>` : ""}
       <div class="divider"></div>
       <table>
-        <tr><th>Item</th><th>Qty</th><th class="right">Price</th><th class="right">Total</th></tr>
+        <tr><th>Item</th><th class="center nowrap">Qty</th><th class="right nowrap">Price</th><th class="right nowrap">Total</th></tr>
         ${bill.billItems
           .map(
             (it) => `<tr>
           <td>${it.productName}<br/><small>${it.sku || ""}</small></td>
-          <td>${it.quantity}</td>
-          <td class="right">₹${Number(it.unitPrice).toFixed(2)}</td>
-          <td class="right">₹${Number(it.total ?? Number(it.unitPrice) * it.quantity).toFixed(2)}</td>
+          <td class="center nowrap">${it.quantity}</td>
+          <td class="right nowrap">₹${Number(it.unitPrice).toFixed(2)}</td>
+          <td class="right nowrap">₹${Number(it.total ?? Number(it.unitPrice) * it.quantity).toFixed(2)}</td>
         </tr>`,
           )
           .join("")}
@@ -158,16 +141,6 @@ export function BillPrintView({
             >
               Print / Download
             </button>
-            {/* {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 text-white hover:bg-emerald-800"
-              >
-                Share via WhatsApp
-              </a>
-            )} */}
             {invoiceId && bill.customerEmail && (
               <button
                 type="button"
@@ -237,19 +210,25 @@ export function BillPrintView({
             )}
           </div>
           <div className="border-t border-dashed border-border-custom pt-3">
-            <table className="w-full text-2xs">
+            <table className="w-full text-2xs tabular-nums">
               <thead>
-                <tr className="border-b border-border-custom/40 pb-1">
-                  <th className="text-left pb-1">Item</th>
-                  <th className="text-center">Qty</th>
-                  <th className="text-right">Price</th>
-                  <th className="text-right">Total</th>
+                <tr className="border-b border-border-custom/40">
+                  <th className="text-left pb-1.5 pr-2">Item</th>
+                  <th className="text-center pb-1.5 px-2 whitespace-nowrap">
+                    Qty
+                  </th>
+                  <th className="text-right pb-1.5 px-2 whitespace-nowrap">
+                    Price
+                  </th>
+                  <th className="text-right pb-1.5 pl-2 whitespace-nowrap">
+                    Total
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {bill.billItems.map((it, i) => (
                   <tr key={i} className="border-b border-border-custom/20">
-                    <td className="py-1 pr-2 leading-tight">
+                    <td className="py-1.5 pr-2 leading-tight align-top">
                       <span className="font-semibold">{it.productName}</span>
                       {it.sku && (
                         <>
@@ -258,9 +237,13 @@ export function BillPrintView({
                         </>
                       )}
                     </td>
-                    <td className="text-center">{it.quantity}</td>
-                    <td className="text-right">{fmt(it.unitPrice)}</td>
-                    <td className="text-right font-bold">
+                    <td className="py-1.5 px-2 text-center align-top whitespace-nowrap">
+                      {it.quantity}
+                    </td>
+                    <td className="py-1.5 px-2 text-right align-top whitespace-nowrap">
+                      {fmt(it.unitPrice)}
+                    </td>
+                    <td className="py-1.5 pl-2 text-right align-top font-bold whitespace-nowrap">
                       {fmt(it.total ?? Number(it.unitPrice) * it.quantity)}
                     </td>
                   </tr>

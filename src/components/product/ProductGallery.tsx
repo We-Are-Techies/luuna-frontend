@@ -117,7 +117,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
                     alt=""
                     fill
                     sizes="72px"
-                    className={`object-cover ${imageIsBlurred ? "blur-[1px]" : ""}`}
+                    className={`object-cover ${imageIsBlurred ? "blur-[6px]" : ""}`}
                     unoptimized
                     priority={idx === 0}
                   />
@@ -215,7 +215,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
               alt={`${productName}, image ${selectedIndex + 1}`}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className={`object-contain ${imageIsBlurred ? "blur-[1px]" : ""}`}
+              className={`object-contain ${imageIsBlurred ? "blur-[6px]" : ""}`}
               unoptimized
               priority
             />

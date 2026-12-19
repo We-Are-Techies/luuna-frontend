@@ -414,7 +414,7 @@ export default function ProductsPage() {
           <img
             src={prod.image}
             alt={prod.name}
-            className={`w-10 h-10 object-cover rounded-lg border border-border-custom bg-bg-secondary shrink-0 group-hover:border-primary transition-colors ${prod.adultcontent === false ? "blur-[3px]" : ""}`}
+            className={`w-10 h-10 object-cover rounded-lg border border-border-custom bg-bg-secondary shrink-0 group-hover:border-primary transition-colors ${prod.adultcontent === true ? "blur-[6px]" : ""}`}
           />
           <div>
             <p
