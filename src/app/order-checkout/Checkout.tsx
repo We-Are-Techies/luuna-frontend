@@ -8,7 +8,6 @@ import { useCart } from "@/components/Cart/cart-items";
 import CheckoutInput from "@/components/Checkout/CheckoutInput/CheckoutInput";
 import CheckoutSection from "@/components/Checkout/CheckoutSection/CheckoutSection";
 import OrderSummary from "@/components/Checkout/OrderSummary/OrderSummary";
-import PaymentMethod from "@/components/Checkout/PaymentMethod/PaymentMethod";
 import ShippingMethod, {
   shippingOptions,
 } from "@/components/Checkout/ShippingMethod/ShippingMethod";
@@ -271,7 +270,6 @@ export default function Checkout() {
                 </CheckoutSection>
 
                 <ShippingMethod selected={shipping} onSelect={setShipping} />
-                <PaymentMethod />
               </fieldset>
               <OrderSummary
                 items={activeCart.items}
