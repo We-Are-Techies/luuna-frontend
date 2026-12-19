@@ -22,7 +22,7 @@ import {
 import { AdminLoading } from "@/components/admin/LoadingSkeleton";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setProducts } from "@/redux/slices/admin-slice";
-import { apiClient } from "@/services/api-client";
+import { allAdminProducts } from "@/services/admin-products";
 import { type Order, type Product } from "@/types/admin";
 
 export default function DashboardPage() {
@@ -42,9 +42,9 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadProducts() {
       try {
-        const res = await apiClient<{ data: { data: any[] } }>("/products");
-        if (res && res.data && Array.isArray(res.data.data)) {
-          const mapped: Product[] = res.data.data.map((p: any) => ({
+        const products = await allAdminProducts();
+        {
+          const mapped: Product[] = products.map((p: any) => ({
             id: p.id,
             name: p.name,
             sku: p.sku,
@@ -53,6 +53,9 @@ export default function DashboardPage() {
             price: Number(p.basePrice),
             salePrice: p.discountPrice ? Number(p.discountPrice) : undefined,
             stock: p.stock,
+            availableStock: p.availableStock,
+            reservedStock: p.reservedStock,
+            inventories: p.inventories,
             status: p.status?.slug || "active",
             image:
               p.images?.[0]?.imageUrl ||
@@ -79,11 +82,15 @@ export default function DashboardPage() {
   const totalCustomers = customers.length;
   const totalProductsCount = products.length;
   const pendingOrders = orders.filter((o) => o.status === "pending").length;
-  const lowStockItems = products.filter((p) => p.stock <= 10).length;
+  const lowStockItems = products.filter(
+    (p) => (p.availableStock ?? 0) <= 10,
+  ).length;
 
   const recentOrders = orders.slice(0, 5);
   const recentCustomers = customers.slice(0, 4);
-  const lowStockProducts = products.filter((p) => p.stock <= 10).slice(0, 4);
+  const lowStockProducts = products
+    .filter((p) => (p.availableStock ?? 0) <= 10)
+    .slice(0, 4);
 
   const orderColumns: Column<Order>[] = [
     {
@@ -286,12 +293,14 @@ export default function DashboardPage() {
                   </div>
                   <span
                     className={`text-3xs font-semibold px-2 py-0.5 rounded-full ${
-                      prod.stock === 0
+                      prod.availableStock === 0
                         ? "bg-red-50 text-red-600 border border-red-200"
                         : "bg-amber-50 text-amber-600 border border-amber-200"
                     }`}
                   >
-                    {prod.stock === 0 ? "Out of stock" : `${prod.stock} left`}
+                    {prod.availableStock === 0
+                      ? "Out of stock"
+                      : `${prod.availableStock} left`}
                   </span>
                 </div>
               ))

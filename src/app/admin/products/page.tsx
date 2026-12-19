@@ -143,6 +143,9 @@ export default function ProductsPage() {
           price: Number(p.basePrice),
           salePrice: p.discountPrice ? Number(p.discountPrice) : undefined,
           stock: p.stock,
+          availableStock: p.availableStock,
+          reservedStock: p.reservedStock,
+          inventories: p.inventories,
           status: p.status?.slug || "active",
           statusId: p.statusId,
           ...(typeof p.adultcontent === "boolean"
@@ -474,7 +477,7 @@ export default function ProductsPage() {
       },
     },
     {
-      key: "stock",
+      key: "availableStock",
       label: "Stock status",
       render: (val) => (
         <span

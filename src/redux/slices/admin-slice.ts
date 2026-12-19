@@ -65,22 +65,35 @@ const adminSlice = createSlice({
   reducers: {
     setProducts: (state, action: PayloadAction<Product[]>) => {
       state.products = action.payload;
-      state.inventory = action.payload.map((p) => ({
-        id: `inv-${p.id}`,
-        productName: p.name,
-        sku: p.sku,
-        stock: p.stock,
-        reserved: p.reservedStock || 0,
-        available: p.availableStock !== undefined ? p.availableStock : p.stock,
-        warehouse: "Warehouse East",
-        alertLevel: state.settings.lowStockAlert,
-        status:
-          p.stock === 0
-            ? "out_of_stock"
-            : p.stock <= state.settings.lowStockAlert
-              ? "low_stock"
-              : "in_stock",
-      }));
+      state.inventory = action.payload.flatMap((p) =>
+        (
+          p.inventories ?? [
+            {
+              id: "inv-" + p.id,
+              totalStock: p.stock,
+              reservedStock: p.reservedStock ?? 0,
+              warehouse: "Main Warehouse",
+            },
+          ]
+        ).map((row) => ({
+          id: row.id,
+          productId: p.id,
+          productName: p.name,
+          sku: p.sku,
+          stock: row.totalStock,
+          reserved: row.reservedStock,
+          available: row.totalStock - row.reservedStock,
+          warehouse: row.warehouse,
+          alertLevel: state.settings.lowStockAlert,
+          status:
+            row.totalStock - row.reservedStock === 0
+              ? "out_of_stock"
+              : row.totalStock - row.reservedStock <=
+                  state.settings.lowStockAlert
+                ? "low_stock"
+                : "in_stock",
+        })),
+      );
     },
     setCategories: (state, action: PayloadAction<Category[]>) => {
       state.categories = action.payload;
@@ -224,50 +237,6 @@ const adminSlice = createSlice({
       }
     },
 
-    // Inventory
-    updateInventoryStock: (
-      state,
-      action: PayloadAction<{
-        id: string;
-        stock: number;
-        reserved?: number;
-        warehouse?: string;
-      }>,
-    ) => {
-      const index = state.inventory.findIndex(
-        (i) => i.id === action.payload.id,
-      );
-      if (index !== -1 && state.inventory[index]) {
-        const item = state.inventory[index];
-        item.stock = action.payload.stock;
-        if (action.payload.reserved !== undefined) {
-          item.reserved = action.payload.reserved;
-        }
-        if (action.payload.warehouse !== undefined) {
-          item.warehouse = action.payload.warehouse;
-        }
-        item.available = item.stock - item.reserved;
-        item.status =
-          item.stock === 0
-            ? "out_of_stock"
-            : item.stock <= item.alertLevel
-              ? "low_stock"
-              : "in_stock";
-
-        // Also update product stock
-        const pIndex = state.products.findIndex((p) => p.sku === item.sku);
-        if (pIndex !== -1 && state.products[pIndex]) {
-          state.products[pIndex].stock = action.payload.stock;
-          state.products[pIndex].status =
-            action.payload.stock === 0
-              ? "out_of_stock"
-              : state.products[pIndex].status === "draft"
-                ? "draft"
-                : "active";
-        }
-      }
-    },
-
     // Coupons
     setCoupons: (state, action: PayloadAction<Coupon[]>) => {
       state.coupons = action.payload;
@@ -370,7 +339,6 @@ export const {
   updateOrderStatus,
   updateOrderPaymentStatus,
   updateOrderTracking,
-  updateInventoryStock,
   setCoupons,
   addCoupon,
   updateCoupon,
