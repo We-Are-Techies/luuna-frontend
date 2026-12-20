@@ -35,17 +35,59 @@
   );
 }
 
-.reviewGroup {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 22px 0;
-  overflow-wrap: anywhere;
+.carousel {
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 16px;
+}
+.carousel[data-count="1"] {
+  --card-width: 100%;
+}
+.carousel[data-count="2"] {
+  --card-width: 50%;
 }
 
+.reviewGroup {
+  display: flex;
+  overflow-wrap: anywhere;
+}
+.slide {
+  flex: 0 0 var(--card-width);
+  display: grid;
+  min-width: 0;
+}
+.moving {
+  animation: advance 650ms ease-in-out forwards;
+}
+@keyframes advance {
+  to {
+    transform: translateX(calc(-1 * var(--card-width)));
+  }
+}
+.controls {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: flex;
+  gap: 4px;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: white;
+  background: #0009;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.controls button:hover,
+.controls button:focus-visible {
+  color: #ff6e14;
+}
 .card {
   display: grid;
-  flex: 0 0 var(--card-width);
+
   align-content: center;
   justify-items: center;
   min-width: 0;
@@ -81,13 +123,18 @@
 }
 
 @media (max-width: 900px) {
-  .card {
-    flex-basis: 50%;
+  .carousel {
+    --card-width: 50%;
   }
 }
-
 @media (max-width: 560px) {
-  .card {
-    flex-basis: 100%;
+  .carousel,
+  .carousel[data-count="2"] {
+    --card-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving {
+    animation-duration: 1ms;
   }
 }

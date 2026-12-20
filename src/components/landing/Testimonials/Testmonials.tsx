@@ -2,6 +2,8 @@ import Image from "next/image";
 
 import { env } from "@/config/env";
 
+import { ReviewCarousel } from "./ReviewCarousel";
+
 import styles from "./Testmonials.module.css";
 
 type Testimonial = {
@@ -35,18 +37,16 @@ export default async function Testimonials() {
     if (!response.ok) return null;
     const { data } = await response.json();
     if (!Array.isArray(data)) return null;
-    reviewCards = data
-      .filter(
-        (item) =>
-          typeof item?.name === "string" &&
-          item.name.trim() &&
-          typeof item.review === "string" &&
-          item.review.trim() &&
-          Number.isInteger(item.rating) &&
-          item.rating >= 1 &&
-          item.rating <= 5,
-      )
-      .slice(0, 3);
+    reviewCards = data.filter(
+      (item) =>
+        typeof item?.name === "string" &&
+        item.name.trim() &&
+        typeof item.review === "string" &&
+        item.review.trim() &&
+        Number.isInteger(item.rating) &&
+        item.rating >= 1 &&
+        item.rating <= 5,
+    );
   } catch {
     return null;
   }
@@ -64,7 +64,7 @@ export default async function Testimonials() {
         <div className={styles.artOverlay} />
       </div>
 
-      <div className={styles.reviewGroup}>
+      <ReviewCarousel>
         {reviewCards.map((item) => (
           <article className={styles.card} key={item.review}>
             <div
@@ -80,7 +80,7 @@ export default async function Testimonials() {
             <p className={styles.authorName}>{item.name}</p>
           </article>
         ))}
-      </div>
+      </ReviewCarousel>
     </section>
   );
 }
