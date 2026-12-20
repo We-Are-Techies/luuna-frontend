@@ -40,7 +40,6 @@ interface ProductFormValues {
   discountPrice?: number | null;
   taxPercentage: number;
   stock: number;
-  reservedStock: number;
   alertLevel: number;
   statusId: string;
   description: string;
@@ -117,7 +116,6 @@ export default function AddProductPage() {
       discountPrice: null,
       taxPercentage: 0,
       stock: 0,
-      reservedStock: 0,
       alertLevel: 10,
       statusId: "",
       description: "",
@@ -376,13 +374,6 @@ export default function AddProductPage() {
       return;
     }
 
-    if (Number(data.reservedStock) > Number(data.stock)) {
-      setApiError(
-        "Validation Error: Reserved stock cannot exceed total stock quantity.",
-      );
-      return;
-    }
-
     if (images.length === 0) {
       setApiError("Validation Error: Please upload at least 1 product image.");
       return;
@@ -429,9 +420,6 @@ export default function AddProductPage() {
           ? Number(data.discountPrice)
           : Number(data.basePrice),
         stock: Number(data.stock || 0),
-        reservedStock: Number(data.reservedStock || 0),
-        availableStock:
-          Number(data.stock || 0) - Number(data.reservedStock || 0),
         rating: 4.5, // initial rating
         statusId: fallbackStatusId,
         categoryIds: cleanedCategoryIds,
@@ -795,11 +783,6 @@ export default function AddProductPage() {
                   required: "Initial stock is required",
                 })}
                 error={errors.stock?.message}
-              />
-              <Input
-                label="Reserved Stock"
-                type="number"
-                {...register("reservedStock", { valueAsNumber: true })}
               />
               <Input
                 label="Alert Level Threshold"

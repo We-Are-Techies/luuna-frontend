@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -9,7 +8,6 @@ import {
   CreditCard,
   FileText,
   Printer,
-  RefreshCcw,
   Truck,
   User,
 } from "lucide-react";
@@ -18,9 +16,7 @@ import {
   Breadcrumb,
   Button,
   Card,
-  Input,
   Modal,
-  Select,
   StatusBadge,
 } from "@/components/admin";
 import { AdminDetailSkeleton } from "@/components/admin/LoadingSkeleton";
@@ -28,11 +24,6 @@ import { useAppDispatch } from "@/redux/hooks";
 import { addActivityLog } from "@/redux/slices/admin-slice";
 import { apiClient } from "@/services/api-client";
 import type { Order } from "@/types/admin";
-
-interface RefundFormValues {
-  refundAmount: number;
-  reason: string;
-}
 
 export default function OrderDetailsPage() {
   const params = useParams();
@@ -45,21 +36,7 @@ export default function OrderDetailsPage() {
   const [loading, setLoading] = useState(true);
 
   // Modal Toggles
-  const [refundModalOpen, setRefundModalOpen] = useState(false);
   const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
-
-  // Hook Form for Refund
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
-  } = useForm<RefundFormValues>({
-    defaultValues: {
-      refundAmount: 0,
-      reason: "Customer Return",
-    },
-  });
 
   const fetchOrderDetails = async () => {
     try {
@@ -69,6 +46,7 @@ export default function OrderDetailsPage() {
       if (o) {
         const mappedOrder: Order = {
           id: o.id,
+          orderNumber: o.orderNumber,
           customerName: o.user?.name || "Anonymous",
           email: o.user?.email || "",
           itemsCount:
@@ -100,7 +78,6 @@ export default function OrderDetailsPage() {
 
         setOrder(mappedOrder);
         setOrderItems(mappedItems);
-        setValue("refundAmount", Number(o.totalAmount));
       }
     } catch (err) {
       console.error("Error loading order details:", err);
@@ -111,7 +88,7 @@ export default function OrderDetailsPage() {
 
   useEffect(() => {
     fetchOrderDetails();
-  }, [id, setValue]);
+  }, [id]);
 
   if (loading) return <AdminDetailSkeleton label="Loading order details" />;
 
@@ -167,7 +144,6 @@ export default function OrderDetailsPage() {
       const dbStatusMap: Record<string, string> = {
         unpaid: "PENDING",
         paid: "PAID",
-        refunded: "REFUNDED",
       };
       await apiClient(`/orders/${order.id}`, {
         method: "PATCH",
@@ -273,34 +249,6 @@ export default function OrderDetailsPage() {
     }
   };
 
-  const handleRefundSubmit = async (data: RefundFormValues) => {
-    try {
-      await apiClient(`/orders/${order.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          paymentStatus: "REFUNDED",
-          orderStatus: "CANCELLED",
-        }),
-      });
-      await fetchOrderDetails();
-      dispatch(
-        addActivityLog({
-          user: "Admin Sarah",
-          action: `Issued refund of $${data.refundAmount} on order ${order.id}. Reason: "${data.reason}"`,
-          module: "Orders",
-          status: "success",
-        }),
-      );
-      setRefundModalOpen(false);
-      alert(
-        `Refund of $${data.refundAmount} has been processed for ${order.customerName}.`,
-      );
-    } catch (err) {
-      console.error(err);
-      alert("Failed to process refund.");
-    }
-  };
-
   const handlePrint = () => {
     window.print();
   };
@@ -322,7 +270,11 @@ export default function OrderDetailsPage() {
             <Breadcrumb
               items={[
                 { label: "Orders", href: "/admin/orders" },
-                { label: `ORD-${order.id.substring(0, 4).toUpperCase()}` },
+                {
+                  label:
+                    order.orderNumber ??
+                    `ORD-${order.id.substring(0, 4).toUpperCase()}`,
+                },
               ]}
             />
             <h1 className="text-2xl font-bold text-text-custom mt-1">
@@ -335,23 +287,13 @@ export default function OrderDetailsPage() {
           <Button
             variant="outline"
             size="sm"
+            disabled={order.paymentStatus === "not_required"}
             onClick={() => setInvoiceModalOpen(true)}
             className="flex items-center gap-1.5"
           >
             <FileText className="w-4 h-4 text-primary" />
             Invoice
           </Button>
-          {order.paymentStatus !== "refunded" && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setRefundModalOpen(true)}
-              className="flex items-center gap-1.5 border-red-200 text-red-500 hover:bg-red-50"
-            >
-              <RefreshCcw className="w-4 h-4" />
-              Refund Order
-            </Button>
-          )}
           <span className="flex items-center">
             <StatusBadge status={order.status} />
           </span>
@@ -507,13 +449,16 @@ export default function OrderDetailsPage() {
                       Settlement Details
                     </p>
                     <p className="text-text-custom/75 mt-0.5">
-                      Payment Method: Visa Ending *2834
+                      {order.paymentStatus === "not_required"
+                        ? "Replacement · No payment required"
+                        : "Payment details"}
                     </p>
                     <div className="mt-2">
                       <label className="text-3xs text-text-custom/50 font-bold uppercase block mb-1">
                         Update Payment Status
                       </label>
                       <select
+                        disabled={order.paymentStatus === "not_required"}
                         value={order.paymentStatus}
                         onChange={(e) =>
                           handlePaymentChange(e.target.value as any)
@@ -521,8 +466,10 @@ export default function OrderDetailsPage() {
                         className="text-xs bg-bg-secondary border border-border-custom rounded px-2 py-1 text-text-custom font-semibold outline-none focus:border-primary w-full"
                       >
                         <option value="unpaid">Unpaid</option>
+                        {order.paymentStatus === "not_required" && (
+                          <option value="not_required">Not required</option>
+                        )}
                         <option value="paid">Paid</option>
-                        <option value="refunded">Refunded</option>
                       </select>
                     </div>
                   </div>
@@ -536,7 +483,7 @@ export default function OrderDetailsPage() {
             <div className="space-y-4 mt-2 text-xs">
               <div>
                 <label className="text-3xs text-text-custom/50 font-bold uppercase block mb-1">
-                  Order Shipment Status
+                  Order Status
                 </label>
                 <select
                   value={order.status}
@@ -549,7 +496,9 @@ export default function OrderDetailsPage() {
                   <option value="processing">Processing</option>
                   <option value="shipped">Shipped</option>
                   <option value="delivered">Delivered</option>
-                  <option value="cancelled">Cancelled</option>
+                  {order.paymentStatus !== "not_required" && (
+                    <option value="cancelled">Cancelled</option>
+                  )}
                 </select>
               </div>
 
@@ -728,64 +677,6 @@ export default function OrderDetailsPage() {
             </div>
           </div>
         </div>
-      </Modal>
-
-      {/* Refund Modal */}
-      <Modal
-        isOpen={refundModalOpen}
-        onClose={() => setRefundModalOpen(false)}
-        title="Issue Refund"
-        size="sm"
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setRefundModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                void handleSubmit(handleRefundSubmit)();
-              }}
-            >
-              Confirm Refund
-            </Button>
-          </>
-        }
-      >
-        <form className="space-y-4">
-          <Input
-            label="Refund Amount ($)"
-            type="number"
-            step="0.01"
-            {...register("refundAmount", {
-              valueAsNumber: true,
-              required: "Refund amount is required",
-            })}
-            error={errors.refundAmount?.message}
-          />
-          <Select
-            label="Refund Reason"
-            {...register("reason")}
-            options={[
-              {
-                value: "Customer Return",
-                label: "Customer Return / Return Request",
-              },
-              {
-                value: "Out of Stock",
-                label: "Inventory Out of Stock / Unfulfilled",
-              },
-              {
-                value: "Damaged Item",
-                label: "Damaged Goods / Quality issues",
-              },
-              {
-                value: "Incorrect Item Sent",
-                label: "Fulfillment Error / Swap",
-              },
-            ]}
-          />
-        </form>
       </Modal>
     </div>
   );

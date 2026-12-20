@@ -21,7 +21,13 @@ const links = [
   { href: "#top-picks", label: "Top Picks" },
 ];
 
-export default function Navbar({ checkout = false }: { checkout?: boolean }) {
+export default function Navbar({
+  checkout = false,
+  productView = false,
+}: {
+  checkout?: boolean;
+  productView?: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { cart } = useCart();
   const wishlistCount = useWishlist().productIds.length;
@@ -90,7 +96,7 @@ export default function Navbar({ checkout = false }: { checkout?: boolean }) {
               </span>
             )}
           </Link>
-          {checkout ? (
+          {productView ? (
             <>
               <Link
                 href="/cart"

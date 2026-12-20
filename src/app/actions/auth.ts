@@ -24,8 +24,6 @@ export async function authenticate(
     try {
       const url = `${apiBaseUrl.replace(/\/$/, "")}/auth/forgot-password`;
       const bodyStr = JSON.stringify({ email });
-      console.log("API URL:", url);
-      console.log("Request body:", bodyStr);
 
       const forgotResponse = await fetch(url, {
         method: "POST",
@@ -34,10 +32,6 @@ export async function authenticate(
         },
         body: bodyStr,
       });
-
-      console.log("Response status:", forgotResponse.status);
-      const resData = await forgotResponse.json().catch(() => ({}));
-      console.log("Response data:", resData);
 
       if (!forgotResponse.ok) {
         const errorData = await forgotResponse.json().catch(() => ({}));
@@ -84,8 +78,6 @@ export async function authenticate(
         password,
         confirmPassword,
       });
-      console.log("API URL:", url);
-      console.log("Request body:", bodyStr);
 
       const signupResponse = await fetch(url, {
         method: "POST",
@@ -94,10 +86,6 @@ export async function authenticate(
         },
         body: bodyStr,
       });
-
-      console.log("Response status:", signupResponse.status);
-      const resData = await signupResponse.json().catch(() => ({}));
-      console.log("Response data:", resData);
 
       if (!signupResponse.ok) {
         const errorData = await signupResponse.json().catch(() => ({}));
@@ -129,8 +117,6 @@ export async function authenticate(
   try {
     const url = `${apiBaseUrl.replace(/\/$/, "")}/auth/login`;
     const bodyStr = JSON.stringify({ email, password, rememberMe });
-    console.log("API URL:", url);
-    console.log("Request body:", bodyStr);
 
     const response = await fetch(url, {
       method: "POST",
@@ -139,13 +125,6 @@ export async function authenticate(
       },
       body: bodyStr,
     });
-
-    console.log("Response status:", response.status);
-    const resData = await response
-      .clone()
-      .json()
-      .catch(() => ({}));
-    console.log("Response data:", resData);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -265,8 +244,6 @@ export async function resetPasswordAction(
   try {
     const url = `${apiBaseUrl.replace(/\/$/, "")}/auth/reset-password`;
     const bodyStr = JSON.stringify({ token, password, confirmPassword });
-    console.log("API URL:", url);
-    console.log("Request body:", bodyStr);
 
     const response = await fetch(url, {
       method: "POST",
@@ -275,10 +252,6 @@ export async function resetPasswordAction(
       },
       body: bodyStr,
     });
-
-    console.log("Response status:", response.status);
-    const resData = await response.json().catch(() => ({}));
-    console.log("Response data:", resData);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -305,6 +278,7 @@ export async function resetPasswordAction(
 
 export async function logoutAction(): Promise<void> {
   const cookieStore = await cookies();
+  const refresh = cookieStore.get("refresh_token")?.value;
   cookieStore.delete("access_token");
   cookieStore.delete("refresh_token");
   cookieStore.set("access_token", "", { path: "/", maxAge: 0 });
@@ -313,9 +287,14 @@ export async function logoutAction(): Promise<void> {
   const apiBaseUrl =
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:3001";
   try {
+    if (!refresh) return;
     await fetch(`${apiBaseUrl.replace(/\/$/, "")}/auth/logout`, {
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+      cache: "no-store",
       method: "POST",
       headers: {
+        Cookie: "refresh_token=" + encodeURIComponent(refresh),
         "Content-Type": "application/json",
       },
     });

@@ -46,10 +46,8 @@ function NewBillPanel() {
   const [items, setItems] = useState<BillItem[]>([]);
   const [customerName, setCustomerName] = useState("");
   const [customerNameError, setCustomerNameError] = useState(false);
-  const [customerMobile, setCustomerMobile] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [emailError, setEmailError] = useState(false);
-  const [mobileError, setMobileError] = useState(false);
   const [customerAddress, setCustomerAddress] = useState("");
   const [discountType, setDiscountType] = useState<"PERCENT" | "FLAT">(
     "PERCENT",
@@ -138,17 +136,8 @@ function NewBillPanel() {
       return;
     }
     setCustomerNameError(false);
-    const enteredMobile = customerMobile.trim().replace(/[ ()-]/g, "");
-    const mobileNumber = /^[6-9][0-9]{9}$/.test(enteredMobile)
-      ? "+91" + enteredMobile
-      : enteredMobile;
-    if (mobileNumber && !/^\+[1-9][0-9]{7,14}$/.test(mobileNumber)) {
-      setMobileError(true);
-      return;
-    }
-    setMobileError(false);
     const email = customerEmail.trim();
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setEmailError(true);
       return;
     }
@@ -167,8 +156,7 @@ function NewBillPanel() {
       };
       if (user?.id) dto.billedBy = user.id;
       dto.customerName = customerName.trim();
-      if (email) dto.customerEmail = email;
-      if (mobileNumber) dto.customerMobile = mobileNumber;
+      dto.customerEmail = email;
       if (customerAddress) dto.customerAddress = customerAddress;
       if (notes) dto.notes = notes;
       const bill = await billingService.createBill(dto);
@@ -179,7 +167,6 @@ function NewBillPanel() {
       );
       const invoice = await billingService.createInvoice({
         name: customerName.trim(),
-        ...(mobileNumber ? { mobileNumber } : {}),
         ...(customerAddress ? { address: customerAddress } : {}),
         ...(selectedMethod?.id ? { paymentMethodId: selectedMethod.id } : {}),
         ...(selectedMethod?.value
@@ -209,7 +196,6 @@ function NewBillPanel() {
       // Reset form
       setItems([]);
       setCustomerName("");
-      setCustomerMobile("");
       setCustomerEmail("");
       setCustomerAddress("");
       setDiscountValue(0);
@@ -308,61 +294,30 @@ function NewBillPanel() {
               </div>
               <div>
                 <label
-                  htmlFor="billing-customer-mobile"
-                  className="block text-2xs font-bold text-text-custom/60 uppercase tracking-wider mb-1"
-                >
-                  Mobile number{" "}
-                  <span className="text-text-custom/30 normal-case font-normal">
-                    (optional)
-                  </span>
-                </label>
-                <input
-                  id="billing-customer-mobile"
-                  type="tel"
-                  autoComplete="tel"
-                  value={customerMobile}
-                  onChange={(e) => {
-                    setCustomerMobile(e.target.value);
-                    setMobileError(false);
-                  }}
-                  aria-invalid={mobileError}
-                  aria-describedby={
-                    mobileError ? "billing-mobile-error" : undefined
-                  }
-                  placeholder="+91 98765 43210"
-                  className="w-full h-9 px-3 border border-border-custom rounded-lg text-xs bg-white"
-                />
-                {mobileError && (
-                  <p
-                    id="billing-mobile-error"
-                    role="alert"
-                    className="mt-1 text-xs text-red-600"
-                  >
-                    Enter an Indian mobile number or include the country code.
-                  </p>
-                )}
-              </div>
-              <div>
-                <label
                   htmlFor="billing-customer-email"
                   className="block text-2xs font-bold text-text-custom/60 uppercase tracking-wider mb-1"
                 >
-                  Customer email (optional)
+                  Customer email <span className="text-red-500">*</span>{" "}
+                  <span className="text-text-custom/30 normal-case font-normal">
+                    (required)
+                  </span>
                 </label>
                 <input
                   id="billing-customer-email"
                   type="email"
+                  required
                   autoComplete="email"
+                  placeholder="customer@example.com"
                   value={customerEmail}
                   onChange={(event) => {
                     setCustomerEmail(event.target.value);
-                    setEmailError(false);
+                    if (event.target.value.trim()) setEmailError(false);
                   }}
                   aria-invalid={emailError}
                   aria-describedby={
                     emailError ? "billing-email-error" : undefined
                   }
-                  className="w-full h-9 px-3 border border-border-custom rounded-lg text-xs bg-white"
+                  className={`w-full h-9 px-3 border rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary bg-white transition-all ${emailError ? "border-red-500" : "border-border-custom"}`}
                 />
                 {emailError && (
                   <p
@@ -370,7 +325,9 @@ function NewBillPanel() {
                     role="alert"
                     className="mt-1 text-xs text-red-600"
                   >
-                    Enter a valid email address.
+                    {customerEmail.trim()
+                      ? "Enter a valid email address."
+                      : "Customer email is required."}
                   </p>
                 )}
               </div>
