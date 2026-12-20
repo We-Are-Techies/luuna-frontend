@@ -1,6 +1,5 @@
 .testimonials {
   --card-width: calc(100% / 3);
-  --track-width: 200%;
 
   position: relative;
   isolation: isolate;
@@ -36,22 +35,12 @@
   );
 }
 
-.track {
-  display: flex;
-  width: var(--track-width);
-  animation: scrollReviews 36s linear infinite;
-  animation-play-state: running;
-}
-
-@media (hover: hover) {
-  .track:hover {
-    animation-play-state: paused;
-  }
-}
-
 .reviewGroup {
   display: flex;
-  flex: 0 0 50%;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px 0;
+  overflow-wrap: anywhere;
 }
 
 .card {
@@ -91,78 +80,14 @@
   line-height: 1.25;
 }
 
-@keyframes scrollReviews {
-  from {
-    transform: translateX(-50%);
-  }
-
-  to {
-    transform: translateX(0);
-  }
-}
-
 @media (max-width: 900px) {
-  .testimonials {
-    --track-width: 300%;
-  }
-}
-
-@media (max-width: 560px) {
-  .testimonials {
-    --track-width: 600%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .track {
-    width: 100%;
-    animation: none;
-  }
-
-  .reviewGroup {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 22px 0;
-  }
-
-  .reviewGroup[aria-hidden="true"] {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (max-width: 900px) {
   .card {
     flex-basis: 50%;
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (max-width: 560px) {
+@media (max-width: 560px) {
   .card {
     flex-basis: 100%;
-  }
-}
-
-@keyframes mobileReviewSlide {
-  0% {
-    opacity: 0;
-    transform: translateX(35%);
-  }
-
-  12%,
-  82% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(-35%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .centerCard {
-    animation: none;
   }
 }
