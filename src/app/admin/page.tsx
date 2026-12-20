@@ -2,49 +2,46 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowUpRight,
-  IndianRupee,
-  Package,
-  ShoppingCart,
-  Users,
-} from "lucide-react";
+import { AlertTriangle, Package, ShoppingCart, Users } from "lucide-react";
 
-import {
-  Breadcrumb,
-  Card,
-  type Column,
-  DataTable,
-  StatsCard,
-  StatusBadge,
-} from "@/components/admin";
+import { Breadcrumb, Card, StatsCard } from "@/components/admin";
 import { AdminLoading } from "@/components/admin/LoadingSkeleton";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setProducts } from "@/redux/slices/admin-slice";
 import { apiClient } from "@/services/api-client";
-import { type Order, type Product } from "@/types/admin";
+import { getCustomers } from "@/services/customer";
+import { type Product } from "@/types/admin";
 
 export default function DashboardPage() {
   const dispatch = useAppDispatch();
-  const {
-    orders,
-    customers,
-    products,
-    coupons,
-    activityLogs,
-    reportData,
-    categories,
-  } = useAppSelector((state) => state.admin);
+  const { products } = useAppSelector((state) => state.admin);
 
   const [loading, setLoading] = useState(true);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [pendingOrders, setPendingOrders] = useState(0);
+  const [totalCustomers, setTotalCustomers] = useState(0);
+  const [totalProductsCount, setTotalProductsCount] = useState(0);
 
   useEffect(() => {
-    async function loadProducts() {
+    async function loadDashboardData() {
       try {
-        const res = await apiClient<{ data: { data: any[] } }>("/products");
-        if (res && res.data && Array.isArray(res.data.data)) {
-          const mapped: Product[] = res.data.data.map((p: any) => ({
+        const [productsRes, ordersRes, customersRes] = await Promise.allSettled(
+          [
+            apiClient<{ data: { data: any[]; meta?: { total?: number } } }>(
+              "/products?limit=100",
+            ),
+            apiClient<{ data: any[] }>("/orders"),
+            getCustomers({ page: 1, limit: 1 }),
+          ],
+        );
+
+        if (
+          productsRes.status === "fulfilled" &&
+          productsRes.value?.data &&
+          Array.isArray(productsRes.value.data.data)
+        ) {
+          const list = productsRes.value.data.data;
+          const mapped: Product[] = list.map((p: any) => ({
             id: p.id,
             name: p.name,
             sku: p.sku,
@@ -52,200 +49,86 @@ export default function DashboardPage() {
               p.productCategories?.[0]?.category?.name || "Uncategorized",
             price: Number(p.basePrice),
             salePrice: p.discountPrice ? Number(p.discountPrice) : undefined,
-            stock: p.stock,
+            stock: p.availableStock ?? p.stock ?? 0,
             status: p.status?.slug || "active",
             image:
+              p.images?.[0]?.displayUrl ||
               p.images?.[0]?.imageUrl ||
-              "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=300&q=80",
+              "/images/luuna.png",
             description: p.description || "",
           }));
           dispatch(setProducts(mapped));
+          setTotalProductsCount(
+            productsRes.value.data.meta?.total ?? mapped.length,
+          );
+        }
+
+        if (
+          ordersRes.status === "fulfilled" &&
+          Array.isArray(ordersRes.value?.data)
+        ) {
+          const ordersList = ordersRes.value.data;
+          setTotalOrders(ordersList.length);
+          setPendingOrders(
+            ordersList.filter(
+              (o: any) => String(o.orderStatus).toUpperCase() === "PENDING",
+            ).length,
+          );
+        }
+
+        if (customersRes.status === "fulfilled" && customersRes.value) {
+          setTotalCustomers(customersRes.value.pagination?.total ?? 0);
         }
       } catch (err) {
-        console.error("Error loading dashboard products:", err);
+        console.error("Error loading dashboard data:", err);
       } finally {
         setLoading(false);
       }
     }
-    loadProducts();
+    loadDashboardData();
   }, [dispatch]);
 
-  // Compute stats
-  const totalSales = orders
-    .filter((o) => o.status !== "cancelled")
-    .reduce((sum, o) => sum + o.total, 0);
-
-  const totalOrders = orders.length;
-  const totalCustomers = customers.length;
-  const totalProductsCount = products.length;
-  const pendingOrders = orders.filter((o) => o.status === "pending").length;
   const lowStockItems = products.filter((p) => p.stock <= 10).length;
-
-  const recentOrders = orders.slice(0, 5);
-  const recentCustomers = customers.slice(0, 4);
   const lowStockProducts = products.filter((p) => p.stock <= 10).slice(0, 4);
-
-  const orderColumns: Column<Order>[] = [
-    {
-      key: "id",
-      label: "Order ID",
-      render: (val) => (
-        <span className="font-bold text-text-custom font-mono">{val}</span>
-      ),
-    },
-    { key: "customerName", label: "Customer" },
-    {
-      key: "date",
-      label: "Date",
-      render: (val) => (
-        <span suppressHydrationWarning>
-          {new Date(val).toLocaleDateString()}
-        </span>
-      ),
-    },
-    {
-      key: "total",
-      label: "Total",
-      render: (val) => (
-        <span className="font-bold">${Number(val).toFixed(2)}</span>
-      ),
-    },
-    {
-      key: "status",
-      label: "Status",
-      render: (val) => <StatusBadge status={val} />,
-    },
-  ];
 
   if (loading) return <AdminLoading />;
 
   return (
     <div className="space-y-6">
-      {/* Top Welcome Bar + Quick Actions */}
+      {/* Top Welcome Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <Breadcrumb items={[]} />
         </div>
       </div>
 
-      {/* Six Stats Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6">
-        <StatsCard
-          title="Revenue"
-          value="₹0"
-          change={12.4}
-          icon={<IndianRupee className="w-4 h-4" />}
-        />
+      {/* Stats Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         <StatsCard
           title="Total Orders"
           value={totalOrders}
-          change={8.2}
           icon={<ShoppingCart className="w-4 h-4" />}
         />
         <StatsCard
           title="Customers"
           value={totalCustomers}
-          change={18.5}
           icon={<Users className="w-4 h-4" />}
         />
         <StatsCard
           title="Products"
-          value={totalProductsCount}
-          change={4.1}
+          value={totalProductsCount || products.length}
           icon={<Package className="w-4 h-4" />}
         />
         <StatsCard
           title="Pending Orders"
           value={pendingOrders}
-          change={-15.2}
-          timeframe="vs last week"
           icon={<ShoppingCart className="w-4 h-4 text-amber-500" />}
         />
         <StatsCard
           title="Low Stock Alert"
           value={lowStockItems}
-          change={10.0}
-          timeframe="vs last week"
           icon={<AlertTriangle className="w-4 h-4 text-red-500" />}
         />
-      </div>
-
-      {/* Interactive Charts Area */}
-      <Card title="Sales Overview">
-        <div className="h-72 mt-4 relative flex items-end">
-          {/* Revenue Chart (Curved Area Chart Mockup via SVG) */}
-          <div className="w-full h-full flex flex-col justify-end pt-4">
-            <div className="relative flex-1 w-full border-b border-border-custom px-2">
-              {/* SVG Curve */}
-              <svg
-                viewBox="0 0 700 200"
-                className="w-full h-full text-primary"
-                preserveAspectRatio="none"
-              >
-                <defs>
-                  <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0%"
-                      stopColor="currentColor"
-                      stopOpacity="0.25"
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor="currentColor"
-                      stopOpacity="0.0"
-                    />
-                  </linearGradient>
-                </defs>
-                {/* Fill Area */}
-                <path
-                  d="M 0 200 C 100 120, 200 180, 300 80 C 400 40, 500 130, 600 60 C 650 30, 700 20, 700 20 L 700 200 Z"
-                  fill="url(#gradient)"
-                />
-                {/* Curve Stroke */}
-                <path
-                  d="M 0 200 C 100 120, 200 180, 300 80 C 400 40, 500 130, 600 60 C 650 30, 700 20, 700 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-
-              {/* Hover dots mock */}
-              <div className="absolute left-[43%] top-[35%] w-3 h-3 rounded-full bg-white border-3 border-primary shadow-md cursor-pointer group">
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-text-custom text-white text-2xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md">
-                  Peak Revenue: $2,200 (18th)
-                </div>
-              </div>
-            </div>
-            <div className="flex justify-between px-4 text-3xs text-text-custom/50 font-bold uppercase tracking-wider mt-2">
-              <span>July 13</span>
-              <span>July 15</span>
-              <span>July 17</span>
-              <span>July 19</span>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Multicolumn Lists Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Latest Orders Table */}
-        <Card
-          className="lg:col-span-3"
-          title="Latest Transactions"
-          extra={
-            <Link
-              href="/admin/orders"
-              className="text-xs font-semibold text-primary hover:text-primary-hover transition-colors flex items-center gap-0.5"
-            >
-              View All
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          }
-        >
-          <DataTable columns={orderColumns} data={recentOrders} />
-        </Card>
       </div>
 
       {/* Stock warnings */}
