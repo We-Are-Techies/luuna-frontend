@@ -135,6 +135,10 @@ export function BarcodeScanner({ onProductFound }: Props) {
   /* ── Add from suggestion ───────────────────────────────── */
   const addProductFromSuggestion = useCallback(
     (p: ProductSuggestion) => {
+      if (p.availableStock !== undefined && p.availableStock <= 0) {
+        setError(`"${p.name ?? "Product"}" is out of stock.`);
+        return;
+      }
       const price = Number(p.finalPrice ?? p.basePrice ?? 0);
       const item: BillItem = {
         productId: p.id,
@@ -166,6 +170,13 @@ export function BarcodeScanner({ onProductFound }: Props) {
       setShowSuggestions(false);
       try {
         const product = await billingService.lookupProduct(trimmed);
+        if (
+          product?.availableStock !== undefined &&
+          Number(product.availableStock) <= 0
+        ) {
+          setError(`"${product.name ?? trimmed}" is out of stock.`);
+          return;
+        }
         const price = Number(product.finalPrice ?? product.basePrice ?? 0);
         const item: BillItem = {
           productId: product.id,
@@ -306,15 +317,30 @@ export function BarcodeScanner({ onProductFound }: Props) {
                       const img =
                         p.images?.[0]?.displayUrl ?? p.images?.[0]?.imageUrl;
                       const price = Number(p.finalPrice ?? p.basePrice ?? 0);
+                      const isOutOfStock =
+                        p.availableStock !== undefined && p.availableStock <= 0;
                       return (
                         <li
                           key={p.id}
-                          onMouseDown={() => addProductFromSuggestion(p)}
-                          onMouseEnter={() => setHighlightIdx(i)}
-                          className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors ${
-                            highlightIdx === i
-                              ? "bg-primary/8"
-                              : "hover:bg-bg-secondary/60"
+                          onMouseDown={(e) => {
+                            if (isOutOfStock) {
+                              e.preventDefault();
+                              setError(
+                                `"${p.name ?? "Product"}" is out of stock.`,
+                              );
+                              return;
+                            }
+                            addProductFromSuggestion(p);
+                          }}
+                          onMouseEnter={() => {
+                            if (!isOutOfStock) setHighlightIdx(i);
+                          }}
+                          className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${
+                            isOutOfStock
+                              ? "opacity-50 cursor-not-allowed bg-bg-secondary/30"
+                              : highlightIdx === i
+                                ? "bg-primary/8 cursor-pointer"
+                                : "hover:bg-bg-secondary/60 cursor-pointer"
                           }`}
                         >
                           {/* Thumbnail */}
