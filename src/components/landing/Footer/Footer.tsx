@@ -1,18 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Truck } from "lucide-react";
 
+import facebookIcon from "../../../assets/Images/Facebook.svg";
+import gpay from "../../../assets/Images/Gpay.svg";
+import india from "../../../assets/Images/india.png";
+import instagramIcon from "../../../assets/Images/instagram.svg";
+import sendemail from "../../../assets/Images/Send Mail.svg";
+import twitterIcon from "../../../assets/Images/tiwitter.svg";
+import whatsappIcon from "../../../assets/Images/Whatapp.svg";
 import { env } from "../../../config/env";
 
 import styles from "./Footer.module.css";
-
-const paymentLogos = [
-  { name: "Paytm", file: "paytm", width: 52, height: 16 },
-  { name: "PhonePe", file: "phonepe", width: 22, height: 22 },
-  { name: "Google Pay", file: "google-pay", width: 52, height: 24 },
-  { name: "Mastercard", file: "mastercard", width: 26, height: 16 },
-  { name: "Visa", file: "visa", width: 50, height: 16 },
-];
 
 const landingAssetsBaseUrl = `${env.s3BaseUrl.replace(/\/$/, "")}/assets/landing-assets`;
 
@@ -102,73 +100,23 @@ export default function Footer({
               />
             </span>
           </div>
-          <p>Discover our unique anime and superhero collection since 2024.</p>
+          <p>
+            Discover our unique anime and superhero collection with us since
+            2024.
+          </p>
           <p className={styles.followTitle}>Follow Us</p>
           <div className={styles.socialLinks} aria-label="Social media links">
             <a href="#facebook" aria-label="Facebook">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5H16.8V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2V11H7.5v3h2.7v8h3.3Z" />
-              </svg>
+              <Image src={facebookIcon} alt="" width={16} height={16} />
             </a>
             <a href="#instagram" aria-label="Instagram">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16px"
-                height="16px"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle
-                  cx="17.5"
-                  cy="6.5"
-                  r="0.8"
-                  fill="currentColor"
-                  stroke="none"
-                />
-              </svg>
+              <Image src={instagramIcon} alt="" width={16} height={16} />
             </a>
             <a href="#x" aria-label="X">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M18.9 2H22l-6.8 7.8L23 22h-6.1l-4.8-6.3L6.6 22H3.5l7.2-8.3L1 2h6.3l4.3 5.7L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z" />
-              </svg>
+              <Image src={twitterIcon} alt="" width={16} height={16} />
             </a>
             <a href="#whatsapp" aria-label="WhatsApp">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16px"
-                height="16px"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.4A8.4 8.4 0 1 1 21 11.5Z" />
-                <path d="M9 9a.8.8 0 0 1 1.3-.6l.8 1.2a.8.8 0 0 1-.1 1l-.5.5a6 6 0 0 0 2.4 2.4l.5-.5a.8.8 0 0 1 1-.1l1.2.8a.8.8 0 0 1-.6 1.3A6.8 6.8 0 0 1 9 9Z" />
-              </svg>
+              <Image src={whatsappIcon} alt="" width={16} height={16} />
             </a>
           </div>
         </section>
@@ -195,43 +143,42 @@ export default function Footer({
           <h2 id="footer-support">SUPPORT</h2>
           <a href="tel:+916379736059">+91 63797 36059</a>
           <a href="tel:+919444116084">+91 94441 16084</a>
-          <div
-            className={styles.subscribe}
-            role="group"
-            aria-label="Email updates"
-          >
-            <input
-              type="email"
-              placeholder="Enter your email"
-              aria-label="Email address"
+          <div className={styles.subscribe}>
+            <Image
+              src={sendemail}
+              alt="Email box labeled Enter your email with a send icon"
+              width={302}
+              height={48}
+              unoptimized
             />
-            <button type="button" aria-label="Submit email">
-              ➤
-            </button>
           </div>
         </section>
       </div>
 
-      {showPaymentStrip && (
-        <div className={styles.paymentStrip}>
-          <div className={styles.paymentGroup}>
-            <span>100% Secure Payment</span>
-            <div className={styles.paymentLogos}>
-              {paymentLogos.map(({ name, file, width, height }) => (
-                <Image
-                  key={file}
-                  src={`/images/checkout/${file}.svg`}
-                  alt={name}
-                  width={width}
-                  height={height}
-                  unoptimized
-                />
-              ))}
-            </div>
+      {(!compact || showPaymentStrip) && (
+        <div className={styles.paymentRow}>
+          <div
+            className={styles.paymentMethods}
+            role="group"
+            aria-label="Accepted payment methods"
+          >
+            <span>100% Secure Payment:</span>
+            <Image
+              src={gpay}
+              alt="Paytm, PhonePe, Google Pay, Mastercard, and Visa"
+              width={149}
+              height={38}
+              unoptimized
+            />
           </div>
           <div className={styles.shippingPartner}>
-            <span>Our Shipping Partner</span>
-            <Truck size={18} aria-hidden="true" />
+            <span>Our Shipping Partner:</span>
+            <Image
+              src={india}
+              alt="Shipping partner logo"
+              width={24}
+              height={14}
+            />
           </div>
         </div>
       )}

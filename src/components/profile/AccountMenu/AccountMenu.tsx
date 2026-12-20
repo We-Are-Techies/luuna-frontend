@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -44,6 +44,21 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
   const pathname = usePathname();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const activeMobileItemRef = useRef<HTMLAnchorElement | null>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      activeMobileItemRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [pathname]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -77,7 +92,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
     <>
       {/* Mobile Horizontal Navigation Pills (< md) */}
       <div className="md:hidden w-full overflow-hidden mb-3">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 px-1 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto px-1 pb-2 scrollbar-none">
           {MENU_ITEMS.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -90,7 +105,8 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
               <Link
                 key={item.label}
                 href={item.href || "#"}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 shrink-0 ${
+                ref={isActive ? activeMobileItemRef : undefined}
+                className={`flex shrink-0 items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 ${
                   isActive
                     ? "bg-white text-[#6B21A8] shadow-md ring-2 ring-white/50"
                     : "bg-white/20 text-white hover:bg-white/30 backdrop-blur-md"
@@ -101,12 +117,10 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
               </Link>
             );
           })}
-
-          {/* Mobile Logout Button */}
           <button
             type="button"
             onClick={() => setShowLogoutModal(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-200 bg-rose-950/40 hover:bg-rose-950/60 backdrop-blur-md whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-200 bg-rose-950/40 hover:bg-rose-950/60 backdrop-blur-md cursor-pointer"
           >
             <LogOut size={14} className="shrink-0" />
             <span>Logout</span>

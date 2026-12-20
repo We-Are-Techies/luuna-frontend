@@ -109,6 +109,13 @@
 }
 
 @media (max-width: 600px) {
+  .wrapper {
+    width: calc(100% - 16px);
+    flex-basis: calc(100% - 16px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
   .productImage {
     height: 220px;
   }

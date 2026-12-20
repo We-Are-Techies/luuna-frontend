@@ -123,6 +123,7 @@
 
   .slider {
     gap: 16px;
+    scroll-snap-type: x mandatory;
   }
 
   .controls {

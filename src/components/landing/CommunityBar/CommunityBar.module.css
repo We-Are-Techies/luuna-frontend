@@ -29,14 +29,21 @@
 .joinSection span {
   margin: 0;
   color: #281d30;
-  font-size: 0.57rem;
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: 0.07em;
   white-space: nowrap;
 }
 
+.followSection p {
+  font-size: 0.9rem;
+}
+
+.joinSection span {
+  font-size: 0.9rem;
+}
+
 .socialIcons {
-  gap: 5px;
+  gap: 10px;
 }
 
 .socialIcons a {
@@ -53,25 +60,47 @@
   text-decoration: none;
 }
 
+.socialIcons a:not(:last-child) {
+  position: relative;
+}
+
+.socialIcons a:not(:last-child)::after {
+  position: absolute;
+  top: 0;
+  right: -6px;
+  width: 2px;
+  height: 18px;
+  background: #281d30;
+  content: "";
+}
+
 .socialIcons a:hover {
   background: #f1eaf5;
 }
 
-.arrowButton {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  place-items: center;
-  border: 1px solid #ded3e3;
-  border-radius: 50%;
-  background: #fff;
+.socialIcons a img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.communityButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #281d30;
-  font-size: 0.8rem;
   cursor: pointer;
 }
 
-.arrowButton:hover {
-  background: #f1eaf5;
+.communityButton img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
 }
 
 @media (max-width: 380px) {
@@ -89,12 +118,11 @@
     gap: 5px;
   }
 
-  .followSection p,
-  .joinSection span {
-    font-size: clamp(0.43rem, 2vw, 0.5rem);
+  .followSection p {
+    font-size: clamp(0.65rem, 3vw, 0.75rem);
   }
 
-  .socialIcons {
-    display: none;
+  .joinSection span {
+    font-size: clamp(0.65rem, 3vw, 0.75rem);
   }
 }

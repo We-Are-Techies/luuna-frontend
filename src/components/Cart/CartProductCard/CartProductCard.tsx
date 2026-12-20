@@ -38,7 +38,7 @@ export default function CartProductCard({
   );
 
   return (
-    <article className={styles.wrapper}>
+    <article className={styles.wrapper} data-cart-slider-card="true">
       {href ? (
         <Link href={href} className="block text-inherit no-underline">
           {content}

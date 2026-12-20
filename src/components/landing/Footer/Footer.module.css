@@ -1,5 +1,6 @@
 .footer {
-  width: 100%;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   overflow: hidden;
   background: linear-gradient(
     180deg,
@@ -233,11 +234,12 @@
 .brandIcon img {
   width: 44px;
   height: 44px;
+  transform: translateY(-7px);
   filter: brightness(1.5);
 }
 
 .brandColumn > p {
-  max-width: 275px;
+  max-width: 420px;
   margin: 0 0 12px;
   color: #000000;
   line-height: 1.5;
@@ -281,6 +283,14 @@
 
 .socialLinks a:first-child {
   color: #170c20;
+  background: transparent;
+}
+
+.socialLinks a img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
 }
 
 .socialLinks a:hover {
@@ -318,62 +328,74 @@
 }
 
 .subscribe {
-  display: flex;
+  display: block;
   width: 100%;
-  max-width: 302px;
-  height: 32px;
-  align-items: center;
+  max-width: 160px;
   margin-top: 4px;
-  overflow: hidden;
-  border: 1px solid #000000;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 12%);
 }
 
-.subscribe input {
+.subscribe img {
+  display: block;
   width: 100%;
-  min-width: 0;
-  height: 100%;
-  padding: 0 9px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: #000000;
-  font: inherit;
-  font-size: 0.62rem;
-}
-
-.subscribe input::placeholder {
-  color: #705d7b;
-}
-
-.subscribe button {
-  display: grid;
-  width: 38px;
-  height: 100%;
-  flex: none;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: #21132b;
-  font-size: 0.9rem;
-  cursor: pointer;
+  height: auto;
 }
 
 .copyright {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px 18px;
-  background: #f4f1f5;
+  border-top: 1px solid rgb(24 10 36 / 18%);
+  padding: 8px 18px;
+  background: transparent;
   color: #29202e;
-  font-size: 0.5rem;
-  line-height: 1.35;
-  text-align: center;
+  font-size: clamp(0.58rem, 0.7vw, 0.68rem);
+  line-height: 1.5;
+}
+
+.paymentRow {
+  display: flex;
+  width: min(calc(100% - 48px), 1200px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 0 auto;
+}
+
+.paymentMethods,
+.shippingPartner {
+  display: flex;
+  align-items: center;
+}
+
+.paymentMethods,
+.shippingPartner {
+  gap: 5px;
+  flex-shrink: 0;
+  color: #29202e;
+  font-size: 0.6rem;
+  white-space: nowrap;
+}
+
+.paymentMethods img,
+.shippingPartner img {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+
+.copyrightText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.copyrightDisclaimer {
+  max-width: calc(100% - 64px);
+  margin-right: 64px;
 }
 
 .copyrightYear {
+  transform: translateX(clamp(-300px, -24vw, -120px));
   color: #29202e;
   font-size: inherit;
   font-weight: 700;
@@ -473,12 +495,25 @@
     grid-column: 1 / -1;
     grid-row: 7;
     width: 100%;
-    max-width: none;
     margin-top: 8px;
+  }
+
+  .paymentRow {
+    width: min(calc(100% - 40px), 720px);
   }
 }
 
 @media (max-width: 580px) {
+  .compact .footerContent,
+  .compact .paymentRow {
+    width: calc(100% - 32px);
+  }
+
+  .compact .paymentRow {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
   .mobileBreak {
     display: block;
   }
@@ -614,8 +649,32 @@
     grid-column: 1 / -1;
     grid-row: 7;
     width: 100%;
-    max-width: none;
     margin-top: 8px;
+  }
+
+  .paymentRow {
+    width: calc(100% - 32px);
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .paymentMethods,
+  .shippingPartner {
+    max-width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .copyrightText {
+    flex-basis: 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .copyrightDisclaimer {
+    max-width: 100%;
+    margin-right: 0;
   }
 
   .footerColumn h2,
@@ -628,11 +687,6 @@
   .brandColumn > p,
   .brandColumn .followTitle {
     font-size: 0.68rem;
-  }
-
-  .subscribe {
-    max-width: none;
-    height: 38px;
   }
 
   .copyright {
