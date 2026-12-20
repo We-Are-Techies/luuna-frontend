@@ -1,35 +1,47 @@
 "use client";
-
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { setUser } from "@/redux/slices/auth-slice";
-import { refreshTokenApi } from "@/services/auth";
+import { clearAuth, setUser } from "@/redux/slices/auth-slice";
+import {
+  refreshSession,
+  sessionStarted,
+  watchSession,
+} from "@/services/session";
 
-/**
- * Runs once on mount and calls the refresh endpoint to restore
- * the Redux user state from the existing HttpOnly cookie.
- * This ensures the sidebar shows the correct name and role
- * after a page reload without requiring re-login.
- */
 export function AuthInitializer() {
   const dispatch = useAppDispatch();
-  const user = useAppSelector((state) => state.auth.user);
-  const didInit = useRef(false);
-
+  const path = usePathname();
+  const previous = useRef(path);
+  const admin = path.startsWith("/admin");
   useEffect(() => {
-    // Only run once, and only if Redux user is not already populated
-    if (didInit.current || user) return;
-    didInit.current = true;
-
-    refreshTokenApi()
-      .then((freshUser) => {
-        dispatch(setUser(freshUser));
-      })
-      .catch(() => {
-        // Refresh failed — middleware will redirect to /login on protected routes
-      });
-  }, [dispatch, user]);
-
+    if (previous.current === "/login" && path !== "/login") sessionStarted();
+    previous.current = path;
+  }, [path]);
+  const user = useAppSelector((state) => state.auth.user);
+  useEffect(
+    () =>
+      watchSession((fresh) => {
+        if (fresh) dispatch(setUser(fresh));
+        else {
+          dispatch(clearAuth());
+          const { pathname, search } = window.location;
+          if (
+            /^\/(admin|profile)(\/|$)/.test(pathname) &&
+            pathname !== "/profile/wishlist"
+          ) {
+            window.location.replace(
+              "/login?expired=1&redirect=" +
+                encodeURIComponent(pathname + search),
+            );
+          }
+        }
+      }),
+    [dispatch],
+  );
+  useEffect(() => {
+    if (admin && !user) void refreshSession().catch(() => undefined);
+  }, [admin, user]);
   return null;
 }

@@ -1,6 +1,5 @@
 .testimonials {
   --card-width: calc(100% / 3);
-  --track-width: 200%;
 
   position: relative;
   isolation: isolate;
@@ -36,27 +35,59 @@
   );
 }
 
-.track {
-  display: flex;
-  width: var(--track-width);
-  animation: scrollReviews 36s linear infinite;
-  animation-play-state: running;
+.carousel {
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 16px;
 }
-
-@media (hover: hover) {
-  .track:hover {
-    animation-play-state: paused;
-  }
+.carousel[data-count="1"] {
+  --card-width: 100%;
+}
+.carousel[data-count="2"] {
+  --card-width: 50%;
 }
 
 .reviewGroup {
   display: flex;
-  flex: 0 0 50%;
+  overflow-wrap: anywhere;
 }
-
+.slide {
+  flex: 0 0 var(--card-width);
+  display: grid;
+  min-width: 0;
+}
+.moving {
+  animation: advance 650ms ease-in-out forwards;
+}
+@keyframes advance {
+  to {
+    transform: translateX(calc(-1 * var(--card-width)));
+  }
+}
+.controls {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: flex;
+  gap: 4px;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: white;
+  background: #0009;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.controls button:hover,
+.controls button:focus-visible {
+  color: #ff6e14;
+}
 .card {
   display: grid;
-  flex: 0 0 var(--card-width);
+
   align-content: center;
   justify-items: center;
   min-width: 0;
@@ -91,78 +122,19 @@
   line-height: 1.25;
 }
 
-@keyframes scrollReviews {
-  from {
-    transform: translateX(-50%);
-  }
-
-  to {
-    transform: translateX(0);
-  }
-}
-
 @media (max-width: 900px) {
-  .testimonials {
-    --track-width: 300%;
+  .carousel {
+    --card-width: 50%;
   }
 }
-
 @media (max-width: 560px) {
-  .testimonials {
-    --track-width: 600%;
+  .carousel,
+  .carousel[data-count="2"] {
+    --card-width: 100%;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .track {
-    width: 100%;
-    animation: none;
-  }
-
-  .reviewGroup {
-    flex-basis: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 22px 0;
-  }
-
-  .reviewGroup[aria-hidden="true"] {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (max-width: 900px) {
-  .card {
-    flex-basis: 50%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) and (max-width: 560px) {
-  .card {
-    flex-basis: 100%;
-  }
-}
-
-@keyframes mobileReviewSlide {
-  0% {
-    opacity: 0;
-    transform: translateX(35%);
-  }
-
-  12%,
-  82% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateX(-35%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .centerCard {
-    animation: none;
+  .moving {
+    animation-duration: 1ms;
   }
 }

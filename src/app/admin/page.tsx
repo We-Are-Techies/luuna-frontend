@@ -8,6 +8,7 @@ import { Breadcrumb, Card, StatsCard } from "@/components/admin";
 import { AdminLoading } from "@/components/admin/LoadingSkeleton";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setProducts } from "@/redux/slices/admin-slice";
+import { allAdminProducts } from "@/services/admin-products";
 import { apiClient } from "@/services/api-client";
 import { getCustomers } from "@/services/customer";
 import { type Product } from "@/types/admin";
@@ -27,21 +28,14 @@ export default function DashboardPage() {
       try {
         const [productsRes, ordersRes, customersRes] = await Promise.allSettled(
           [
-            apiClient<{ data: { data: any[]; meta?: { total?: number } } }>(
-              "/products?limit=100",
-            ),
+            allAdminProducts(),
             apiClient<{ data: any[] }>("/orders"),
             getCustomers({ page: 1, limit: 1 }),
           ],
         );
 
-        if (
-          productsRes.status === "fulfilled" &&
-          productsRes.value?.data &&
-          Array.isArray(productsRes.value.data.data)
-        ) {
-          const list = productsRes.value.data.data;
-          const mapped: Product[] = list.map((p: any) => ({
+        if (productsRes.status === "fulfilled") {
+          const mapped: Product[] = productsRes.value.map((p) => ({
             id: p.id,
             name: p.name,
             sku: p.sku,
@@ -49,7 +43,10 @@ export default function DashboardPage() {
               p.productCategories?.[0]?.category?.name || "Uncategorized",
             price: Number(p.basePrice),
             salePrice: p.discountPrice ? Number(p.discountPrice) : undefined,
-            stock: p.availableStock ?? p.stock ?? 0,
+            stock: p.stock ?? p.availableStock ?? 0,
+            availableStock: p.availableStock ?? p.stock ?? 0,
+            reservedStock: p.reservedStock,
+            inventories: p.inventories,
             status: p.status?.slug || "active",
             image:
               p.images?.[0]?.displayUrl ||
@@ -58,9 +55,7 @@ export default function DashboardPage() {
             description: p.description || "",
           }));
           dispatch(setProducts(mapped));
-          setTotalProductsCount(
-            productsRes.value.data.meta?.total ?? mapped.length,
-          );
+          setTotalProductsCount(mapped.length);
         }
 
         if (
@@ -88,8 +83,11 @@ export default function DashboardPage() {
     loadDashboardData();
   }, [dispatch]);
 
-  const lowStockItems = products.filter((p) => p.stock <= 10).length;
-  const lowStockProducts = products.filter((p) => p.stock <= 10).slice(0, 4);
+  const lowStockProductsList = products.filter(
+    (p) => (p.availableStock ?? p.stock) <= 10,
+  );
+  const lowStockItems = lowStockProductsList.length;
+  const lowStockProducts = lowStockProductsList.slice(0, 4);
 
   if (loading) return <AdminLoading />;
 
@@ -169,12 +167,14 @@ export default function DashboardPage() {
                   </div>
                   <span
                     className={`text-3xs font-semibold px-2 py-0.5 rounded-full ${
-                      prod.stock === 0
+                      (prod.availableStock ?? prod.stock) === 0
                         ? "bg-red-50 text-red-600 border border-red-200"
                         : "bg-amber-50 text-amber-600 border border-amber-200"
                     }`}
                   >
-                    {prod.stock === 0 ? "Out of stock" : `${prod.stock} left`}
+                    {(prod.availableStock ?? prod.stock) === 0
+                      ? "Out of stock"
+                      : `${prod.availableStock ?? prod.stock} left`}
                   </span>
                 </div>
               ))
