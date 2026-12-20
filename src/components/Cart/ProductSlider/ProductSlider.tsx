@@ -40,7 +40,13 @@ export default function ProductSlider({ title, children }: ProductSliderProps) {
   const scrollByStep = (direction: -1 | 1) => {
     const el = sliderRef.current;
     if (!el) return;
-    const step = Math.max(280, Math.round(el.clientWidth * 0.75));
+    const firstCard = el.querySelector<HTMLElement>(
+      '[data-cart-slider-card="true"]',
+    );
+    const gap = Number.parseFloat(window.getComputedStyle(el).columnGap) || 0;
+    const step = firstCard
+      ? Math.round(firstCard.getBoundingClientRect().width + gap)
+      : el.clientWidth;
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
       .matches
       ? "auto"

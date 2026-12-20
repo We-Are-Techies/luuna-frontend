@@ -105,16 +105,23 @@
   z-index: 21;
   display: inline-flex;
   width: clamp(150px, 16vw, 200px);
+  height: 58px;
   align-items: center;
   justify-content: center;
   transform: translate(-50%, -50%);
 }
 
+.logoWrapper::before {
+  content: none;
+}
+
 .logo {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
+  width: clamp(180px, 23vw, 205px);
   height: auto;
-  filter: brightness(1.55) saturate(0.9);
+  filter: none;
 }
 
 .actions {
@@ -223,14 +230,21 @@
   .logoWrapper {
     left: 54%;
     width: clamp(96px, 25vw, 130px);
+    height: 52px;
+  }
+
+  .logo {
+    width: clamp(150px, 44vw, 205px);
   }
 
   .actions {
     gap: 0;
   }
 
-  .actions svg {
+  .actions svg,
+  .actions img {
     width: 17px;
+    height: 17px;
   }
 }
 
@@ -253,10 +267,17 @@
 
   .logoWrapper {
     width: 90px;
+    height: 48px;
   }
 
-  .actions svg {
+  .logo {
+    width: clamp(140px, 50vw, 180px);
+  }
+
+  .actions svg,
+  .actions img {
     width: 16px;
+    height: 16px;
   }
 }
 

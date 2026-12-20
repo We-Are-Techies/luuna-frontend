@@ -5,37 +5,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { env } from "../../../config/env";
+import batman from "../../../assets/Images/Batman.svg";
+import ironman from "../../../assets/Images/Ironman.svg";
+import naroto from "../../../assets/Images/Naroto.svg";
+import shop from "../../../assets/Images/Shop.svg";
 
 import styles from "./Hero.module.css";
-
-const landingAssetsBaseUrl = `${env.s3BaseUrl.replace(/\/$/, "")}/assets/landing-assets`;
+//import banners from "../../../assets/Images/Banners.svg";
 
 const slides = [
   {
-    title: "Featured collectible one",
-    image: `${landingAssetsBaseUrl}/hero-1.jpg`,
-    alt: "Featured collectible one",
+    title: "Naroto",
+    image: naroto,
+    alt: "Naroto collectible",
   },
   {
-    title: "Featured collectible two",
-    image: `${landingAssetsBaseUrl}/hero-2.jpg`,
-    alt: "Featured collectible two",
+    title: "Iron Man",
+    image: ironman,
+    alt: "Iron Man collectible",
   },
   {
-    title: "Featured collectible three",
-    image: `${landingAssetsBaseUrl}/hero-3.jpg`,
-    alt: "Featured collectible three",
-  },
-  {
-    title: "Featured collectible four",
-    image: `${landingAssetsBaseUrl}/hero-4.jpg`,
-    alt: "Featured collectible four",
-  },
-  {
-    title: "Featured collectible five",
-    image: `${landingAssetsBaseUrl}/hero-5.jpg`,
-    alt: "Featured collectible five",
+    title: "Batman",
+    image: batman,
+    alt: "Batman collectible",
   },
 ];
 
@@ -76,7 +68,7 @@ export default function Hero() {
           {slides.map((slide, index) => (
             <article
               className={styles.slide}
-              key={slide.image}
+              key={slide.title}
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${slides.length}: ${slide.title}`}
@@ -89,8 +81,12 @@ export default function Hero() {
                 sizes="(max-width: 700px) 72vw, 31vw"
                 unoptimized
               />
-              <Link className={styles.shopButton} href="#new-arrivals">
-                SHOP NOW
+              <Link
+                className={styles.shopButton}
+                href="#new-arrivals"
+                aria-label={`Shop ${slide.title}`}
+              >
+                <Image src={shop} alt="" width={90} height={39} unoptimized />
               </Link>
             </article>
           ))}

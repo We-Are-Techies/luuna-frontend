@@ -1,6 +1,6 @@
 import styles from "./OfferBar.module.css";
 
-const offers = Array.from({ length: 10 }, () => "10% OFF!");
+const offers = Array.from({ length: 10 }, () => "10% OFF");
 
 function OfferGroup({ hidden = false }: { hidden?: boolean }) {
   return (

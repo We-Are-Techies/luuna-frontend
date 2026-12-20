@@ -1,3 +1,10 @@
+import Image from "next/image";
+
+import facebookIcon from "../../../assets/Images/Facebook.svg";
+import instagramIcon from "../../../assets/Images/instagram.svg";
+import twitterIcon from "../../../assets/Images/tiwitter.svg";
+import whatsappIcon from "../../../assets/Images/Whatapp.svg";
+
 import styles from "./CommunityBar.module.css";
 
 export default function CommunityBar() {
@@ -6,29 +13,31 @@ export default function CommunityBar() {
       <div className={styles.communityContent}>
         {/* Follow the journey */}
         <div className={styles.followSection}>
-          <p>FOLLOW THE JOURNEY</p>
+          <p>Follow the Journey</p>
 
           <div className={styles.socialIcons}>
             <a href="#" aria-label="Facebook">
-              f
+              <Image src={facebookIcon} alt="" width={18} height={18} />
             </a>
 
             <a href="#" aria-label="Instagram">
-              ◎
+              <Image src={instagramIcon} alt="" width={18} height={18} />
             </a>
 
             <a href="#" aria-label="X">
-              X
+              <Image src={twitterIcon} alt="" width={18} height={18} />
             </a>
           </div>
         </div>
 
         {/* Join community */}
         <div className={styles.joinSection}>
-          <span>JOIN THE COMMUNITY</span>
-
-          <button className={styles.arrowButton} aria-label="Join community">
-            →
+          <button
+            className={styles.communityButton}
+            aria-label="Join community"
+          >
+            <Image src={whatsappIcon} alt="" width={18} height={18} />
+            <span>Join the Community</span>
           </button>
         </div>
       </div>

@@ -567,6 +567,21 @@
     padding-bottom: 14px;
   }
 
+  .sortDropdown {
+    right: 0;
+    left: auto;
+  }
+
+  .categoryDropdown {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+
+  .priceInputsGrid {
+    grid-template-columns: 1fr;
+  }
+
   .categoryHeading {
     letter-spacing: 0.14em;
   }
@@ -623,13 +638,14 @@
   }
 
   .sortDropdown {
-    right: auto;
-    left: 0;
+    right: 0;
+    left: auto;
   }
 
   .categoryDropdown {
-    left: auto;
-    right: 0;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
   }
 }
 

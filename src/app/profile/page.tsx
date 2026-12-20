@@ -649,6 +649,7 @@ export default function ProfilePage() {
                     value={formData.dob}
                     onChange={handleInputChange}
                     icon={<Calendar size={16} />}
+                    className="text-base sm:text-sm"
                   />
                   <ProfileSelect
                     label="Gender"
