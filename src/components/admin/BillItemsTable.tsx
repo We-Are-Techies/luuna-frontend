@@ -93,16 +93,26 @@ export function BillItemsTable({
                     <input
                       type="number"
                       min={1}
+                      max={item.availableStock}
                       value={item.quantity}
-                      onChange={(e) =>
-                        onQuantityChange(i, parseInt(e.target.value) || 1)
-                      }
+                      onChange={(e) => {
+                        const parsed = parseInt(e.target.value, 10) || 1;
+                        const clamped =
+                          item.availableStock !== undefined
+                            ? Math.min(Math.max(1, parsed), item.availableStock)
+                            : Math.max(1, parsed);
+                        onQuantityChange(i, clamped);
+                      }}
                       className="w-10 text-center border border-border-custom rounded text-xs font-bold py-0.5 focus:outline-none focus:border-primary"
                     />
                     <button
                       type="button"
                       onClick={() => onQuantityChange(i, item.quantity + 1)}
-                      className="w-6 h-6 rounded border border-border-custom flex items-center justify-center hover:bg-bg-secondary transition-all"
+                      disabled={
+                        item.availableStock !== undefined &&
+                        item.quantity >= item.availableStock
+                      }
+                      className="w-6 h-6 rounded border border-border-custom flex items-center justify-center hover:bg-bg-secondary disabled:opacity-30 transition-all"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
