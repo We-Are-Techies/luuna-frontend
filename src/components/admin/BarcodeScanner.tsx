@@ -149,6 +149,9 @@ export function BarcodeScanner({ onProductFound }: Props) {
         discount: 0,
         tax: 0,
       };
+      if (p.availableStock !== undefined) {
+        item.availableStock = Number(p.availableStock);
+      }
       if (p.barcode) item.barcode = p.barcode;
       onProductFound(item);
       setCode("");
@@ -187,6 +190,9 @@ export function BarcodeScanner({ onProductFound }: Props) {
           discount: 0,
           tax: 0,
         };
+        if (product.availableStock !== undefined) {
+          item.availableStock = Number(product.availableStock);
+        }
         if (product.barcode) item.barcode = product.barcode;
         onProductFound(item);
         setCode("");
