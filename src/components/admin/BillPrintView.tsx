@@ -76,7 +76,17 @@ export function BillPrintView({
     iframe.setAttribute("aria-hidden", "true");
     document.body.appendChild(iframe);
 
+    const previousTitle = document.title;
+    let titleRestored = false;
+    const restoreTitle = () => {
+      if (!titleRestored) {
+        titleRestored = true;
+        document.title = previousTitle;
+      }
+    };
+
     const cleanup = () => {
+      restoreTitle();
       setPrinting(false);
       window.setTimeout(() => {
         if (iframe.parentNode) {
@@ -164,6 +174,7 @@ export function BillPrintView({
       if (printed) return;
       printed = true;
       try {
+        document.title = bill.billNumber;
         win.focus();
         win.print();
       } finally {
