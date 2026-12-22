@@ -7,6 +7,7 @@ export interface BillItem {
   sku?: string;
   barcode?: string;
   quantity: number;
+  availableStock?: number;
   unitPrice: number;
   discount?: number;
   tax?: number;

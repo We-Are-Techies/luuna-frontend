@@ -105,7 +105,15 @@ function NewBillPanel() {
       if (existing >= 0) {
         const updated = [...prev];
         const cur = updated[existing]!;
-        updated[existing] = { ...cur, quantity: cur.quantity + 1 };
+        const maxStock = cur.availableStock ?? item.availableStock;
+        if (maxStock !== undefined && cur.quantity >= maxStock) {
+          return prev;
+        }
+        updated[existing] = {
+          ...cur,
+          ...(maxStock !== undefined ? { availableStock: maxStock } : {}),
+          quantity: cur.quantity + 1,
+        };
         return updated;
       }
       return [...prev, item];
@@ -115,7 +123,14 @@ function NewBillPanel() {
   const handleQty = (i: number, qty: number) => {
     if (qty < 1) return;
     setItems((prev) =>
-      prev.map((it, idx) => (idx === i ? { ...it, quantity: qty } : it)),
+      prev.map((it, idx) => {
+        if (idx !== i) return it;
+        const clamped =
+          it.availableStock !== undefined
+            ? Math.min(qty, it.availableStock)
+            : qty;
+        return { ...it, quantity: clamped };
+      }),
     );
   };
 
@@ -145,8 +160,11 @@ function NewBillPanel() {
     setSaving(true);
     try {
       // 1. Create the POS bill record
+      const sanitizedItems = items.map(
+        ({ availableStock: _stock, ...rest }) => rest,
+      );
       const dto: Parameters<typeof billingService.createBill>[0] = {
-        items,
+        items: sanitizedItems,
         discount: billDiscount,
         discountRate,
         taxRate,
