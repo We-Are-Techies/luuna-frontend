@@ -329,6 +329,9 @@ export default function ProductsPage() {
       const rowsPerPage = 6;
       const titleFontSize = 7;
       const titleLineHeight = 3;
+      const priceFontSize = 12;
+      const priceGap = 3;
+      const priceLineHeight = 5;
       const priceFormat = new Intl.NumberFormat("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -349,7 +352,36 @@ export default function ProductsPage() {
           ...row.map(({ titleLines }) => titleLines.length),
         );
         const titleHeight = (maxLines - 1) * titleLineHeight;
-        const rowHeight = 40 + titleHeight;
+        doc.setFont("Helvetica", "normal");
+        doc.setFontSize(priceFontSize);
+        const labels = row.map(({ prod, titleLines }) => {
+          const basePrice = Number(prod.basePrice);
+          const discountPrice = Number(prod.discountPrice ?? basePrice);
+          const regular = `Rs. ${priceFormat.format(basePrice)}`;
+          const discounted =
+            discountPrice >= 0 && discountPrice < basePrice
+              ? `Rs. ${priceFormat.format(discountPrice)}`
+              : null;
+          const regularWidth = doc.getTextWidth(regular);
+          const discountWidth = discounted ? doc.getTextWidth(discounted) : 0;
+          const combinedWidth = regularWidth + priceGap + discountWidth;
+          const wraps = discounted !== null && combinedWidth > colWidth - 6;
+
+          return {
+            prod,
+            titleLines,
+            regular,
+            discounted,
+            regularWidth,
+            discountWidth,
+            combinedWidth,
+            wraps,
+          };
+        });
+        const priceOverflow = labels.some(({ wraps }) => wraps)
+          ? priceLineHeight
+          : 0;
+        const rowHeight = 39 + titleHeight + priceOverflow;
 
         if (
           rowsOnPage >= rowsPerPage ||
@@ -360,7 +392,8 @@ export default function ProductsPage() {
           rowsOnPage = 0;
         }
 
-        for (const [col, { prod, titleLines }] of row.entries()) {
+        for (const [col, price] of labels.entries()) {
+          const { prod, titleLines } = price;
           const x = margin + col * (colWidth + gap);
           const barcodeY = y + 8 + titleHeight;
           const barcodeHeight = 22;
@@ -403,32 +436,36 @@ export default function ProductsPage() {
             doc.text(`[Barcode Generation Error]`, x + 10, barcodeY + 12);
           }
 
-          const basePrice = Number(prod.basePrice);
-          const discountPrice = Number(prod.discountPrice ?? basePrice);
-          const priceX = x + 3;
-          const priceY = barcodeY + barcodeHeight + 4;
-          const mrpAmount = `Rs. ${priceFormat.format(basePrice)}`;
+          const priceCenter = x + colWidth / 2;
+          const priceY = barcodeY + barcodeHeight + 6;
 
           doc.setFont("Helvetica", "normal");
-          doc.setFontSize(10);
+          doc.setFontSize(priceFontSize);
           doc.setTextColor(0, 0, 0);
-          doc.text(mrpAmount, priceX, priceY);
 
-          if (discountPrice >= 0 && discountPrice < basePrice) {
-            const regularPriceEnd = priceX + doc.getTextWidth(mrpAmount);
+          if (price.discounted !== null) {
+            const regularX =
+              priceCenter -
+              (price.wraps ? price.regularWidth : price.combinedWidth) / 2;
+            const discountX = price.wraps
+              ? priceCenter - price.discountWidth / 2
+              : regularX + price.regularWidth + priceGap;
+
+            doc.text(price.regular, regularX, priceY);
             doc.setDrawColor(0, 0, 0);
-            doc.line(priceX, priceY - 1.1, regularPriceEnd, priceY - 1.1);
-
-            const discountedAmount = `Rs. ${priceFormat.format(discountPrice)}`;
-            const discountX = regularPriceEnd + 3;
-            const fitsOnLine =
-              discountX + doc.getTextWidth(discountedAmount) <=
-              x + colWidth - 3;
-            doc.text(
-              discountedAmount,
-              fitsOnLine ? discountX : priceX,
-              fitsOnLine ? priceY : priceY + 4,
+            doc.line(
+              regularX,
+              priceY - 1.4,
+              regularX + price.regularWidth,
+              priceY - 1.4,
             );
+            doc.text(
+              price.discounted,
+              discountX,
+              price.wraps ? priceY + priceLineHeight : priceY,
+            );
+          } else {
+            doc.text(price.regular, priceCenter, priceY, { align: "center" });
           }
         }
 
