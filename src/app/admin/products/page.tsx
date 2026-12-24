@@ -410,19 +410,24 @@ export default function ProductsPage() {
           const mrpAmount = `Rs. ${priceFormat.format(basePrice)}`;
 
           doc.setFont("Helvetica", "normal");
-          doc.setFontSize(8);
+          doc.setFontSize(10);
           doc.setTextColor(0, 0, 0);
           doc.text(mrpAmount, priceX, priceY);
 
           if (discountPrice >= 0 && discountPrice < basePrice) {
             const regularPriceEnd = priceX + doc.getTextWidth(mrpAmount);
             doc.setDrawColor(0, 0, 0);
-            doc.line(priceX, priceY - 0.9, regularPriceEnd, priceY - 0.9);
-            doc.setFontSize(7);
+            doc.line(priceX, priceY - 1.1, regularPriceEnd, priceY - 1.1);
+
+            const discountedAmount = `Rs. ${priceFormat.format(discountPrice)}`;
+            const discountX = regularPriceEnd + 3;
+            const fitsOnLine =
+              discountX + doc.getTextWidth(discountedAmount) <=
+              x + colWidth - 3;
             doc.text(
-              `Rs. ${priceFormat.format(discountPrice)}`,
-              regularPriceEnd + 3,
-              priceY,
+              discountedAmount,
+              fitsOnLine ? discountX : priceX,
+              fitsOnLine ? priceY : priceY + 4,
             );
           }
         }
