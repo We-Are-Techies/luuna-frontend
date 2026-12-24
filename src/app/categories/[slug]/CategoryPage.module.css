@@ -646,3 +646,37 @@
     transform: none;
   }
 }
+
+/* DC Collection Page refinements matching Marvel Figma */
+.dcPage .filterPill,
+.dcPage .categoryPill {
+  min-width: auto;
+  padding: 4px 11px;
+  gap: 6px;
+}
+
+.dcPage .pillChevron {
+  margin-left: 2px;
+}
+
+.dcPage .productCount {
+  color: #9a64ce;
+  font-weight: 700;
+}
+
+.dcPage .oldPrice {
+  font-size: clamp(0.74rem, 0.84vw, 0.82rem);
+  font-weight: 400;
+}
+
+.dcPage .currentPrice {
+  font-size: clamp(0.74rem, 0.84vw, 0.82rem);
+  font-weight: 500;
+}
+
+@media (min-width: 1024px) {
+  .dcPage .footerFade footer section:first-child > p:first-of-type {
+    max-width: none;
+    white-space: nowrap;
+  }
+}
