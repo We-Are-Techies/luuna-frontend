@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import Arrow from "../../../assets/Images/Arrow.svg";
 import batman from "../../../assets/Images/Batman.svg";
+import car from "../../../assets/Images/Car.svg";
 import ironman from "../../../assets/Images/Ironman.svg";
 import naroto from "../../../assets/Images/Naroto.svg";
 import shop from "../../../assets/Images/Shop.svg";
@@ -29,10 +30,40 @@ const slides = [
     image: batman,
     alt: "Batman collectible",
   },
+  {
+    title: "Car",
+    image: car,
+    alt: "Car artwork from the Luuna collection",
+    wide: true,
+  },
 ];
 
 export default function Hero() {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const [canScrollPrevious, setCanScrollPrevious] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+
+  const updateArrowVisibility = () => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+    setCanScrollPrevious(viewport.scrollLeft > 1);
+    setCanScrollNext(maxScroll - viewport.scrollLeft > 1);
+  };
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = viewport?.firstElementChild;
+    if (!viewport || !track) return;
+
+    const observer = new ResizeObserver(updateArrowVisibility);
+    observer.observe(viewport);
+    observer.observe(track);
+    updateArrowVisibility();
+
+    return () => observer.disconnect();
+  }, []);
 
   const moveCarousel = (direction: -1 | 1) => {
     const viewport = viewportRef.current;
@@ -63,11 +94,12 @@ export default function Hero() {
         role="region"
         aria-label="Featured collectibles"
         aria-roledescription="carousel"
+        onScroll={updateArrowVisibility}
       >
         <div className={styles.track}>
           {slides.map((slide, index) => (
             <article
-              className={styles.slide}
+              className={`${styles.slide} ${slide.wide ? styles.wideSlide : ""}`}
               key={slide.title}
               role="group"
               aria-roledescription="slide"
@@ -78,7 +110,8 @@ export default function Hero() {
                 src={slide.image}
                 alt={slide.alt}
                 fill
-                sizes="(max-width: 700px) 72vw, 31vw"
+                sizes={slide.wide ? "100vw" : "(max-width: 700px) 72vw, 31vw"}
+                loading={index < 3 ? "eager" : "lazy"}
                 unoptimized
               />
               <Link
@@ -93,23 +126,27 @@ export default function Hero() {
         </div>
       </div>
 
-      <button
-        className={`${styles.arrow} ${styles.previous}`}
-        type="button"
-        aria-label="Previous featured collectibles"
-        onClick={() => moveCarousel(-1)}
-      >
-        <ChevronLeft size={23} />
-      </button>
+      {canScrollPrevious && (
+        <button
+          className={`${styles.arrow} ${styles.previous}`}
+          type="button"
+          aria-label="Previous featured collectibles"
+          onClick={() => moveCarousel(-1)}
+        >
+          <Image src={Arrow} alt="" width={21} height={32} unoptimized />
+        </button>
+      )}
 
-      <button
-        className={`${styles.arrow} ${styles.next}`}
-        type="button"
-        aria-label="Next featured collectibles"
-        onClick={() => moveCarousel(1)}
-      >
-        <ChevronRight size={23} />
-      </button>
+      {canScrollNext && (
+        <button
+          className={`${styles.arrow} ${styles.next}`}
+          type="button"
+          aria-label="Next featured collectibles"
+          onClick={() => moveCarousel(1)}
+        >
+          <Image src={Arrow} alt="" width={21} height={32} unoptimized />
+        </button>
+      )}
     </section>
   );
 }

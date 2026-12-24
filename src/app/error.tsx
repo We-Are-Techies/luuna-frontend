@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import dynamic from "next/dynamic";
 
-import ErrorPage from "@/components/common/ErrorPage/ErrorPage";
+const ErrorPage = dynamic(
+  () => import("@/components/common/ErrorPage/ErrorPage"),
+  { ssr: false },
+);
 
 type ErrorBoundaryProps = {
   error: Error & { digest?: string };

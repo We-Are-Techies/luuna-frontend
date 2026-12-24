@@ -5,7 +5,13 @@ import { ChevronRight, Pause, Play } from "lucide-react";
 
 import styles from "./Testmonials.module.css";
 
-export function ReviewCarousel({ children }: { children: ReactNode[] }) {
+export function ReviewCarousel({
+  children,
+  interactive = true,
+}: {
+  children: ReactNode[];
+  interactive?: boolean;
+}) {
   const count = children.length;
   const [start, setStart] = useState(0);
   const [moving, setMoving] = useState(false);
@@ -22,10 +28,11 @@ export function ReviewCarousel({ children }: { children: ReactNode[] }) {
   }, []);
 
   useEffect(() => {
-    if (count < 2 || moving || paused || hovered || reduced) return;
+    if (!interactive || count < 2 || moving || paused || hovered || reduced)
+      return;
     const timer = setTimeout(() => setMoving(true), 5000);
     return () => clearTimeout(timer);
-  }, [count, moving, paused, hovered, reduced, start]);
+  }, [count, interactive, moving, paused, hovered, reduced, start]);
 
   function advance() {
     setStart((index) => (index + 1) % count);
@@ -64,7 +71,7 @@ export function ReviewCarousel({ children }: { children: ReactNode[] }) {
           </div>
         )}
       </div>
-      {count > 1 && (
+      {interactive && count > 1 && (
         <div className={styles.controls}>
           {!reduced && (
             <button

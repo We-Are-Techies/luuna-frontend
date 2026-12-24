@@ -4,26 +4,34 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { ApiRequestError } from "@/services/api-client";
-import { getProfileApi } from "@/services/profile";
-
 export function LoginOfferBar() {
   const pathname = usePathname();
   const [guestPath, setGuestPath] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    void getProfileApi({ signal: controller.signal, cache: "no-store" })
-      .then(() => {
-        if (!controller.signal.aborted) setGuestPath(null);
+    void fetch("/api/session", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(
+            `Session check failed with status ${response.status}`,
+          );
+        }
+        const session: { remainingMs: number; renewable: boolean } =
+          await response.json();
+        if (!controller.signal.aborted) {
+          setGuestPath(
+            session.remainingMs > 0 || session.renewable ? null : pathname,
+          );
+        }
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setGuestPath(
-            error instanceof ApiRequestError && error.status === 401
-              ? pathname
-              : null,
-          );
+          console.error("Failed to check login session", error);
+          setGuestPath(null);
         }
       });
     return () => controller.abort();

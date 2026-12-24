@@ -13,6 +13,7 @@ import {
 import Footer from "@/components/landing/Footer/Footer";
 import LoginOfferBar from "@/components/landing/LoginOfferBar/LoginOfferBar";
 import Navbar from "@/components/landing/Navbar/Navbar";
+import { fallbackShowcaseProducts } from "@/dummy-data/showcase-products";
 import {
   getCategoryCatalog,
   getProductImages,
@@ -76,46 +77,15 @@ type FallbackShowcaseItem = {
   order: number;
 };
 
-const fallbackMarvelRow = [
-  {
-    image: "/images/pairs-Image/pair1.png",
-    name: "God of War bundle",
-    basePrice: 3500,
-    finalPrice: 2500,
-    discountPercent: 20,
-  },
-  {
-    image: "/images/pairs-Image/pair2.png",
-    name: "God of War bundle",
-    basePrice: 3500,
-    finalPrice: 2500,
-    discountPercent: 20,
-  },
-  {
-    image: "/images/pairs-Image/pair3.png",
-    name: "God of War bundle",
-    basePrice: 3500,
-    finalPrice: 2500,
-    discountPercent: 20,
-  },
-  {
-    image: "/images/pairs-Image/pair4.png",
-    name: "God of War bundle",
-    basePrice: 3500,
-    finalPrice: 2500,
-    discountPercent: 20,
-  },
-];
-
 // Temporary frontend-only fallback showcase data used strictly when the MARVEL
 // category API fails or returns no usable products. Isolated from real API
 // payloads, never sent to the backend, and renders non-navigating cards.
 const temporaryMarvelFallbackItems: FallbackShowcaseItem[] = Array.from(
   { length: 4 },
   (_, rowIndex) =>
-    fallbackMarvelRow.map((item, colIndex) => ({
+    fallbackShowcaseProducts.map((item, colIndex) => ({
       ...item,
-      order: rowIndex * fallbackMarvelRow.length + colIndex,
+      order: rowIndex * fallbackShowcaseProducts.length + colIndex,
     })),
 ).flat();
 

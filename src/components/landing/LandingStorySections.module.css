@@ -31,9 +31,52 @@
   height: auto;
 }
 
+.whatsNewCarousel {
+  position: relative;
+}
+
+.whatsNewPagination {
+  display: flex;
+  min-height: 6px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: clamp(10px, 1.8vw, 20px);
+}
+
+.whatsNewDot,
+.whatsNewActiveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #b7b0be;
+}
+
+.whatsNewActiveDot {
+  width: 14px;
+  background: #bd8cda;
+}
+
+.whatsNewArrow {
+  position: absolute;
+  top: 50%;
+  width: clamp(14px, 1.6vw, 21px);
+  height: auto;
+}
+
+.whatsNewPrevious {
+  left: clamp(12px, 2.5vw, 32px);
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.whatsNewNext {
+  right: clamp(12px, 2.5vw, 32px);
+  transform: translateY(-50%);
+}
+
 .categorySection {
   padding: 15px 5.556% 16px;
-  background: #10051b;
+  background: #140824;
 }
 
 .categorySection .contentWidth {
@@ -66,6 +109,16 @@
   object-fit: fill;
 }
 
+.hotspotDC .categoryArtworkImage {
+  transform: scale(1.25);
+  transform-origin: 65% 80%;
+}
+
+.hotspotNostalgia .categoryArtworkImage {
+  transform: scale(1.2, 1.4);
+  transform-origin: 0 50%;
+}
+
 .categoryHotspot {
   position: absolute;
   display: block;
@@ -91,6 +144,18 @@
   --panel-shape: polygon(0 0, 100% 0, 100% 59%, 0 100%);
   --label-left: 78.516%;
   --label-top: 34.116%;
+}
+
+.hotspotAnime .categoryArtworkImage {
+  object-fit: cover;
+  object-position: center;
+}
+
+.hotspotMarvel .categoryArtworkImage {
+  object-fit: cover;
+  object-position: 10% center;
+  transform: scale(1.2);
+  transform-origin: 50% 10%;
 }
 
 .hotspotDC {
@@ -135,6 +200,7 @@
 
 .productGridSection {
   padding: clamp(24px, 5.25vw, 72px) clamp(16px, 5vw, 72px);
+  padding-bottom: clamp(24px, calc(5vw - 1px), 64px);
   background: #140824;
 }
 
@@ -142,11 +208,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(22px, 3.5vw, 48px) clamp(12px, 1.65vw, 24px);
-}
-
-.productGridMessage {
-  margin: 0;
-  text-align: center;
 }
 
 .gridCard {
@@ -210,7 +271,7 @@
   }
 
   .productGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 9px;
   }
 

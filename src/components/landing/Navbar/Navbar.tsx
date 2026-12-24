@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, ShoppingBag, X } from "lucide-react";
+import { ShoppingBag, X } from "lucide-react";
 
 import { useCart } from "@/components/Cart/cart-items";
 import { useWishlist } from "@/hooks/use-wishlist";
@@ -12,6 +12,8 @@ import logo from "../../../assets/Images/Logo.png";
 import shopping from "../../../assets/Images/ShoppingCart.svg";
 import user from "../../../assets/Images/user.svg";
 import wishlist from "../../../assets/Images/Wishlist.svg";
+
+import NavbarSearch from "./NavbarSearch";
 
 import styles from "./Navbar.module.css";
 
@@ -68,16 +70,7 @@ export default function Navbar({
           )}
         </button>
 
-        <form className={styles.searchBox} role="search" action="/">
-          <Search size={20} />
-          <input
-            type="search"
-            name="q"
-            aria-label="Search collectibles"
-            placeholder="Find your favorite toy..."
-          />
-          <kbd>↵</kbd>
-        </form>
+        <NavbarSearch />
 
         <Link href="/" className={styles.logoWrapper} aria-label="Luuna home">
           <Image src={logo} alt="Luuna" priority className={styles.logo} />

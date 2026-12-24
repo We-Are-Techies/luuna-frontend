@@ -80,9 +80,6 @@
 
 .socialIcons a img {
   display: block;
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
 }
 
 .communityButton {
@@ -98,9 +95,6 @@
 
 .communityButton img {
   display: block;
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
 }
 
 @media (max-width: 380px) {

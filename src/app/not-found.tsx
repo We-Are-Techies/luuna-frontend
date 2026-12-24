@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 
-import ErrorPage from "@/components/common/ErrorPage/ErrorPage";
+const ErrorPage = dynamic(
+  () => import("@/components/common/ErrorPage/ErrorPage"),
+);
 
 export const metadata: Metadata = {
   title: "404 - Page Not Found | Luuna",

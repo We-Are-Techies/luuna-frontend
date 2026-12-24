@@ -1,6 +1,11 @@
 import localFont from "next/font/local";
 import Image from "next/image";
 
+import top1 from "../../../assets/Images/Top1.svg";
+import top2 from "../../../assets/Images/Top2.svg";
+import top3 from "../../../assets/Images/Top3.svg";
+import top from "../../../assets/Images/Top4.svg";
+
 import styles from "./TopPicks.module.css";
 
 const headingFont = localFont({
@@ -12,22 +17,22 @@ const headingFont = localFont({
 const topPicks = [
   {
     id: 1,
-    image: "/images/top-picks/pick-1.jpg",
+    image: top1,
     alt: "Anime collectible figure on rocky base",
   },
   {
     id: 2,
-    image: "/images/top-picks/pick-2.jpg",
+    image: top2,
     alt: "White racing car with open doors",
   },
   {
     id: 3,
-    image: "/images/top-picks/pick-3.jpg",
+    image: top3,
     alt: "BWT Alpine F1 team drivers and car",
   },
   {
     id: 4,
-    image: "/images/top-picks/pick-4.jpg",
+    image: top,
     alt: "Spider-Man collectible figurines",
   },
 ];
@@ -55,6 +60,7 @@ export default function TopPicks() {
                   alt={product.alt}
                   fill
                   sizes="(max-width: 640px) 32vw, (max-width: 1440px) 15vw, 216px"
+                  unoptimized
                   className={styles.productImage}
                 />
               </div>

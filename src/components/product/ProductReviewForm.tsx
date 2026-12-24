@@ -12,9 +12,7 @@ import { useRouter } from "next/navigation";
 import { Star } from "lucide-react";
 
 import { Skeleton, SkeletonRegion } from "@/components/loading/Skeleton";
-import { ApiRequestError } from "@/services/api-client";
 import { submitProductReview } from "@/services/product-reviews";
-import { getProfileApi } from "@/services/profile";
 
 const maxPhotos = 3;
 const maxPhotoSize = 5 * 1024 * 1024;
@@ -42,15 +40,30 @@ export default function ProductReviewForm({
 
   useEffect(() => {
     const controller = new AbortController();
-    getProfileApi({ signal: controller.signal, cache: "no-store" })
-      .then(() => setSession("signed-in"))
-      .catch((error: unknown) => {
+    void fetch("/api/session", {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(
+            `Session check failed with status ${response.status}`,
+          );
+        }
+        const session: { remainingMs: number; renewable: boolean } =
+          await response.json();
         if (!controller.signal.aborted) {
           setSession(
-            error instanceof ApiRequestError && error.status === 401
-              ? "guest"
-              : "error",
+            session.remainingMs > 0 || session.renewable
+              ? "signed-in"
+              : "guest",
           );
+        }
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error("Failed to check review session", error);
+          setSession("error");
         }
       });
     return () => controller.abort();

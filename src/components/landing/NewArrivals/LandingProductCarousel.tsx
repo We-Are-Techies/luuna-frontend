@@ -111,10 +111,7 @@ export default async function LandingProductCarousel({
     emptyMessage = unavailable;
   }
 
-  if (
-    (section === "accessories" || section === "related") &&
-    products.length === 0
-  ) {
+  if (section === "related" && products.length === 0) {
     return null;
   }
 

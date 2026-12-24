@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -177,7 +177,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  const hydratedUser = isHydrated ? user : null;
 
   const handleLinkClick = () => {
     if (window.innerWidth < 1024) onClose();
@@ -229,9 +236,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     );
   };
 
-  const hasMenus = user?.menus && user.menus.length > 0;
-  const flatMenus = hasMenus ? getFlatMenus(user!.menus) : [];
-  const isAdmin = user?.role?.toLowerCase() === "admin";
+  const flatMenus = hydratedUser ? getFlatMenus(hydratedUser.menus) : [];
+  const hasMenus = flatMenus.length > 0;
+  const isAdmin = hydratedUser?.role?.toLowerCase() === "admin";
   const hasUserReviewMenu = flatMenus.some((node) =>
     ["user-review", "user-reviews", "reviews"].includes(node.slug),
   );
@@ -299,7 +306,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   onClick={handleLinkClick}
                 />
               ))}
-          {user?.role?.toLowerCase() === "admin" && (
+          {isAdmin && (
             <NavItem
               name="Replacement Requests"
               href="/admin/replacements"
@@ -313,14 +320,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Sidebar Footer */}
         <div className="p-4 border-t border-border-custom bg-bg-secondary/10 flex items-center gap-3">
           <div className="w-8 h-8 shrink-0 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs uppercase">
-            {user?.name?.[0] ?? user?.email?.[0] ?? "U"}
+            {hydratedUser?.name?.[0] ?? hydratedUser?.email?.[0] ?? "U"}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-bold text-text-custom truncate">
-              {user?.name ?? user?.email ?? "—"}
+              {hydratedUser?.name ?? hydratedUser?.email ?? "—"}
             </p>
             <p className="text-2xs text-text-custom/50 truncate">
-              {user?.role ?? "—"}
+              {hydratedUser?.role ?? "—"}
             </p>
           </div>
           <button
