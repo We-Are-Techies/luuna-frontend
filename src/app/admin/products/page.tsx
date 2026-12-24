@@ -324,75 +324,111 @@ export default function ProductsPage() {
 
       const margin = 10;
       const colWidth = 60;
-      const rowHeight = 40;
-      const colGap = 5;
-      const rowGap = 5;
+      const gap = 5;
       const cols = 3;
       const rowsPerPage = 6;
+      const titleFontSize = 7;
+      const titleLineHeight = 3;
+      const priceFormat = new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      const pageBottom = doc.internal.pageSize.getHeight() - margin;
 
-      let colIndex = 0;
-      let rowIndex = 0;
+      let y = margin;
+      let rowsOnPage = 0;
 
-      for (let i = 0; i < productsWithBarcodes.length; i++) {
-        const prod = productsWithBarcodes[i];
-        if (!prod) continue;
-
-        if (rowIndex >= rowsPerPage) {
-          doc.addPage();
-          rowIndex = 0;
-          colIndex = 0;
-        }
-
-        const x = margin + colIndex * (colWidth + colGap);
-        const y = margin + rowIndex * (rowHeight + rowGap);
-
-        doc.setDrawColor(220, 220, 220);
-        doc.rect(x, y, colWidth, rowHeight);
-
+      for (let i = 0; i < productsWithBarcodes.length; i += cols) {
         doc.setFont("Helvetica", "bold");
-        doc.setFontSize(8);
-        const nameText =
-          prod.name.length > 25
-            ? prod.name.substring(0, 22) + "..."
-            : prod.name;
-        doc.text(nameText, x + 3, y + 6);
+        doc.setFontSize(titleFontSize);
+        const row = productsWithBarcodes.slice(i, i + cols).map((prod) => ({
+          prod,
+          titleLines: doc.splitTextToSize(prod.name, colWidth - 6) as string[],
+        }));
+        const maxLines = Math.max(
+          ...row.map(({ titleLines }) => titleLines.length),
+        );
+        const titleHeight = (maxLines - 1) * titleLineHeight;
+        const rowHeight = 40 + titleHeight;
 
-        doc.setFont("Helvetica", "normal");
-        doc.setFontSize(6);
-        doc.setTextColor(100, 100, 100);
-        doc.text(`ID: ${prod.id.substring(0, 8)}...`, x + 3, y + 10);
-        doc.text(`SKU: ${prod.sku}`, x + colWidth - 3, y + 10, {
-          align: "right",
-        });
+        if (
+          rowsOnPage >= rowsPerPage ||
+          (rowsOnPage > 0 && y + rowHeight > pageBottom)
+        ) {
+          doc.addPage();
+          y = margin;
+          rowsOnPage = 0;
+        }
 
-        try {
-          const imageUrl = `${appConfig.apiBaseUrl}/products/${prod.id}/barcode`;
-          const response = await fetch(imageUrl);
-          const blob = await response.blob();
-          const imgData = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onloadend = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
+        for (const [col, { prod, titleLines }] of row.entries()) {
+          const x = margin + col * (colWidth + gap);
+          const barcodeY = y + 8 + titleHeight;
+          const barcodeHeight = 22;
+
+          doc.setDrawColor(220, 220, 220);
+          doc.rect(x, y, colWidth, rowHeight);
+
+          doc.setFont("Helvetica", "bold");
+          doc.setFontSize(titleFontSize);
+          doc.setTextColor(0, 0, 0);
+          titleLines.forEach((line, index) => {
+            doc.text(line, x + 3, y + 5 + index * titleLineHeight);
           });
-          doc.addImage(imgData, "PNG", x + 5, y + 13, colWidth - 10, 22);
-        } catch (err) {
-          console.error(
-            `Failed to fetch barcode image for product ${prod.sku}:`,
-            err,
-          );
-          doc.setFontSize(7);
-          doc.setTextColor(200, 50, 50);
-          doc.text(`[Barcode Generation Error]`, x + 10, y + 25);
+
+          try {
+            const imageUrl = `${appConfig.apiBaseUrl}/products/${prod.id}/barcode`;
+            const response = await fetch(imageUrl);
+            const blob = await response.blob();
+            const imgData = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+            doc.addImage(
+              imgData,
+              "PNG",
+              x + 5,
+              barcodeY,
+              colWidth - 10,
+              barcodeHeight,
+            );
+          } catch (err) {
+            console.error(
+              `Failed to fetch barcode image for product ${prod.sku}:`,
+              err,
+            );
+            doc.setFontSize(7);
+            doc.setTextColor(200, 50, 50);
+            doc.text(`[Barcode Generation Error]`, x + 10, barcodeY + 12);
+          }
+
+          const basePrice = Number(prod.basePrice);
+          const discountPrice = Number(prod.discountPrice ?? basePrice);
+          const priceX = x + 3;
+          const priceY = barcodeY + barcodeHeight + 4;
+          const mrpAmount = `Rs. ${priceFormat.format(basePrice)}`;
+
+          doc.setFont("Helvetica", "normal");
+          doc.setFontSize(8);
+          doc.setTextColor(0, 0, 0);
+          doc.text(mrpAmount, priceX, priceY);
+
+          if (discountPrice >= 0 && discountPrice < basePrice) {
+            const regularPriceEnd = priceX + doc.getTextWidth(mrpAmount);
+            doc.setDrawColor(0, 0, 0);
+            doc.line(priceX, priceY - 0.9, regularPriceEnd, priceY - 0.9);
+            doc.setFontSize(7);
+            doc.text(
+              `Rs. ${priceFormat.format(discountPrice)}`,
+              regularPriceEnd + 3,
+              priceY,
+            );
+          }
         }
 
-        doc.setTextColor(0, 0, 0);
-
-        colIndex++;
-        if (colIndex >= cols) {
-          colIndex = 0;
-          rowIndex++;
-        }
+        y += rowHeight + gap;
+        rowsOnPage++;
       }
 
       doc.save(`barcodes-${new Date().toISOString().slice(0, 10)}.pdf`);
