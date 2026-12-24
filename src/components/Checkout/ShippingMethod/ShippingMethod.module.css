@@ -20,10 +20,6 @@
   cursor: pointer;
 }
 
-.optionCard:hover {
-  border-color: var(--checkout-purple);
-}
-
 .optionCard:has(input:checked) {
   border-color: var(--checkout-border);
   background: var(--checkout-field);
