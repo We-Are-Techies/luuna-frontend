@@ -37,11 +37,11 @@
   opacity: 0;
 }
 
-.tab img[src$="/upi.svg"] {
-  padding: 2px 4px;
+.tab:has(input:checked) img[src$="/upi.svg"] {
+  padding: 4px 8px;
   box-sizing: content-box;
-  border-radius: 4px;
-  background: #d8e1ea;
+  border-radius: 999px;
+  background: white;
 }
 
 .tab:has(input:checked) img[alt=""] {

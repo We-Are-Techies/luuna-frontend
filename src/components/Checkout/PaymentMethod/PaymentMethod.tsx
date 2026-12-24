@@ -27,8 +27,8 @@ const paymentMethods = [
     id: "upi",
     label: "UPI",
     icon: "/images/checkout/upi.svg",
-    width: 34,
-    height: 16,
+    width: 56,
+    height: 15,
   },
 ] as const;
 
@@ -56,12 +56,12 @@ export default function PaymentMethod() {
             />
             <Image
               src={method.icon}
-              alt=""
+              alt={method.id === "upi" ? method.label : ""}
               width={method.width}
               height={method.height}
               unoptimized
             />
-            <span>{method.label}</span>
+            {method.id !== "upi" && <span>{method.label}</span>}
           </label>
         ))}
       </div>
