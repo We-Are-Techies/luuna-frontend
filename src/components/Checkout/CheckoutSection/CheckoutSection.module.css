@@ -1,0 +1,35 @@
+.section {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: var(--checkout-radius);
+  background: white;
+  color: var(--checkout-ink);
+  box-shadow: var(--checkout-shadow);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: clamp(20px, 2.5vw, 32px);
+}
+
+.headingBar {
+  width: 8px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--checkout-purple);
+}
+
+.heading h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .heading h2 {
+    font-size: 18px;
+  }
+}

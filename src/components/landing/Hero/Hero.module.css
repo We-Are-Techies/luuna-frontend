@@ -1,0 +1,198 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: #10051b;
+}
+
+.viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  display: flex;
+  gap: 4px;
+  min-height: clamp(360px, 51vw, 550px);
+  padding: 0 4px;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 calc((100% - 8px) / 3);
+  min-width: 0;
+  height: clamp(360px, 51vw, 550px);
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: #291833;
+}
+
+.photo {
+  z-index: 0;
+  object-fit: cover;
+  object-position: center top;
+  transform: translateY(12px) scale(1.06);
+}
+
+.slide::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(10 4 16 / 5%) 45%,
+    rgb(10 4 16 / 55%) 100%
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.shopButton {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 50%;
+  z-index: 2;
+  padding: 0.48rem 0.85rem;
+  border-radius: 5px;
+  background: #fff;
+  color: #17101c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-decoration: none;
+  transform: translateX(-50%);
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.shopButton:hover {
+  background: #efe0f7;
+  transform: translate(-50%, -2px);
+}
+
+.shopButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(18 7 26 / 68%);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color 150ms ease;
+}
+
+.arrow:hover {
+  background: #311b40;
+}
+
+.previous {
+  left: 12px;
+}
+
+.next {
+  right: 12px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .track {
+    gap: 8px;
+    min-height: clamp(340px, 118vw, 500px);
+    padding: 0;
+  }
+
+  .slide {
+    flex-basis: 100%;
+    height: clamp(340px, 118vw, 500px);
+  }
+
+  .arrow {
+    width: 33px;
+    height: 33px;
+  }
+
+  .previous {
+    left: 8px;
+  }
+
+  .next {
+    right: 8px;
+  }
+
+  .photo {
+    object-position: center 18%;
+    transform: translateY(8px) scale(1.03);
+  }
+
+  .shopButton {
+    bottom: 1rem;
+    min-height: 38px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0.55rem 1rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .track {
+    gap: 0;
+    min-height: clamp(360px, 122vw, 460px);
+  }
+
+  .slide {
+    flex-basis: 100%;
+    height: clamp(360px, 122vw, 460px);
+  }
+
+  .arrow {
+    top: auto;
+    bottom: 12px;
+    width: 36px;
+    height: 36px;
+    transform: none;
+  }
+
+  .previous {
+    left: 12px;
+  }
+
+  .next {
+    right: 12px;
+  }
+
+  .shopButton {
+    bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shopButton,
+  .arrow {
+    transition: none;
+  }
+}

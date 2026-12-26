@@ -1,0 +1,140 @@
+.testimonials {
+  --card-width: calc(100% / 3);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: clamp(158px, 29vw, 264px);
+  padding-block: clamp(18px, 2.25vw, 32px);
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+
+.centerArtWrapper {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.centerArt {
+  object-fit: contain;
+  object-position: center;
+}
+
+.artOverlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(0 0 0 / 48%),
+    transparent 75%
+  );
+}
+
+.carousel {
+  min-width: 0;
+  overflow: hidden;
+  padding-block: 16px;
+}
+.carousel[data-count="1"] {
+  --card-width: 100%;
+}
+.carousel[data-count="2"] {
+  --card-width: 50%;
+}
+
+.reviewGroup {
+  display: flex;
+  overflow-wrap: anywhere;
+}
+.slide {
+  flex: 0 0 var(--card-width);
+  display: grid;
+  min-width: 0;
+}
+.moving {
+  animation: advance 650ms ease-in-out forwards;
+}
+@keyframes advance {
+  to {
+    transform: translateX(calc(-1 * var(--card-width)));
+  }
+}
+.controls {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  display: flex;
+  gap: 4px;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: white;
+  background: #0009;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.controls button:hover,
+.controls button:focus-visible {
+  color: #ff6e14;
+}
+.card {
+  display: grid;
+
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  padding-inline: clamp(16px, 2.8vw, 44px);
+  text-align: center;
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.starIcon {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+.reviewText {
+  max-width: 25ch;
+  margin: 0;
+  font-size: clamp(0.875rem, 1.45vw, 1.2rem);
+  line-height: 1.35;
+  text-shadow: 0 1px 6px #000;
+}
+
+.authorName {
+  margin: 7px 0 0;
+  font-size: clamp(0.875rem, 1.38vw, 1.125rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+@media (max-width: 900px) {
+  .carousel {
+    --card-width: 50%;
+  }
+}
+@media (max-width: 560px) {
+  .carousel,
+  .carousel[data-count="2"] {
+    --card-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving {
+    animation-duration: 1ms;
+  }
+}

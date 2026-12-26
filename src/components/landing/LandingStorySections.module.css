@@ -1,0 +1,231 @@
+.contentWidth {
+  width: min(100%, 1260px);
+  margin: 0 auto;
+}
+
+.productGridSection {
+  padding-right: clamp(18px, 6.5vw, 94px);
+  padding-left: clamp(18px, 6.5vw, 94px);
+  background: #10051b;
+  color: #fff;
+}
+
+.whatsNew {
+  padding: clamp(20px, 3.4vw, 49px) 0 clamp(16px, 2.45vw, 35px);
+  background: #10051b;
+  color: #fff;
+}
+
+.whatsNew h2 {
+  margin: 0 0 clamp(14px, 3.35vw, 48px);
+  font-size: clamp(1.25rem, 3.475vw, 3.125rem);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-align: center;
+}
+
+.whatsNewImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.categorySection {
+  padding: 15px 5.556% 16px;
+  background: #10051b;
+}
+
+.categorySection .contentWidth {
+  width: min(100%, 1280px);
+  container-type: inline-size;
+}
+
+.sectionTitle {
+  margin: 0 auto 3.9cqw;
+  text-align: center;
+}
+
+.sectionTitle h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 3.90625cqw;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 0.96;
+}
+
+.categoryArtwork {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1280 / 2124.735;
+}
+
+.categoryArtworkImage {
+  object-fit: fill;
+}
+
+.categoryHotspot {
+  position: absolute;
+  display: block;
+  clip-path: var(--panel-shape);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.categoryLabel {
+  position: absolute;
+  top: var(--label-top);
+  left: var(--label-left);
+  color: #fff;
+  font-size: 4.6875cqw;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.hotspotAnime {
+  inset: 0 0 81.1%;
+  --panel-shape: polygon(0 0, 100% 0, 100% 59%, 0 100%);
+  --label-left: 78.516%;
+  --label-top: 34.116%;
+}
+
+.hotspotDC {
+  inset: 17.79% 61.641% 40.61% 0;
+  --panel-shape: polygon(0 7%, 100% 0, 78% 100%, 0 100%);
+  --label-left: 40.122%;
+  --label-top: 53.174%;
+}
+
+.hotspotMarvel {
+  inset: 12.237% 0 59.013% 37.188%;
+  --panel-shape: polygon(4% 18%, 100% 0, 100% 100%, 0 87%);
+  --label-left: 58.955%;
+  --label-top: 49.684%;
+}
+
+.hotspotKpop {
+  inset: 38.3% 0 38.9% 33.359%;
+  --panel-shape: polygon(5% 0, 100% 21%, 100% 100%, 0 94%);
+  --label-left: 6.213%;
+  --label-top: 80.552%;
+}
+
+.hotspotNostalgia {
+  inset: 59.824% 0 15.726%;
+  --panel-shape: polygon(0 0, 100% 14%, 100% 78%, 0 100%);
+  --label-left: 66.016%;
+  --label-top: 45.411%;
+}
+
+.hotspotWheels {
+  inset: 81.1% 0 0;
+  --panel-shape: polygon(0 23%, 100% 0, 100% 100%, 0 100%);
+  --label-left: 8.516%;
+  --label-top: 63.46%;
+}
+
+.categoryHotspot:focus-visible .categoryLabel {
+  outline: 2px solid currentColor;
+  outline-offset: 0.12em;
+}
+
+.productGridSection {
+  padding: clamp(24px, 5.25vw, 72px) clamp(16px, 5vw, 72px);
+  background: #140824;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(22px, 3.5vw, 48px) clamp(12px, 1.65vw, 24px);
+}
+
+.productGridMessage {
+  margin: 0;
+  text-align: center;
+}
+
+.gridCard {
+  width: 100%;
+  min-width: 0;
+  flex: initial;
+}
+
+.exploreLink {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: clamp(28px, 5vw, 64px) auto 0;
+  padding-inline: 2.125rem;
+  border: 1px solid currentColor;
+  border-radius: 0.65rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.productGridSection .exploreLink:first-child {
+  margin-top: 0;
+}
+
+.exploreLink:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.exploreLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .productGridSection {
+    padding-right: clamp(12px, 4vw, 24px);
+    padding-left: clamp(12px, 4vw, 24px);
+  }
+
+  .productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 10px;
+  }
+
+  .sectionTitle h2 {
+    font-size: clamp(20px, 5.2vw, 32px);
+  }
+}
+
+@media (max-width: 520px) {
+  .productGridSection {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .categorySection {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 9px;
+  }
+
+  .categoryLabel {
+    font-size: clamp(14px, 4.5vw, 24px);
+  }
+}
+
+@media (min-width: 1920px) {
+  .categorySection .contentWidth {
+    max-width: 1280px;
+  }
+
+  .whatsNew {
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+}

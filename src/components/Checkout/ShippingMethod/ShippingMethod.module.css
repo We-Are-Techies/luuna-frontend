@@ -1,0 +1,59 @@
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.optionCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  min-height: 106px;
+  padding: clamp(14px, 2vw, 24px);
+  border: 2px solid var(--checkout-border);
+  border-radius: 32px;
+  color: var(--checkout-ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.optionCard:hover,
+.optionCard:has(input:checked) {
+  border-color: var(--checkout-purple);
+}
+
+.optionCard:has(input:checked) {
+  background: var(--checkout-field);
+}
+
+.optionCard input {
+  margin-top: 4px;
+  accent-color: var(--checkout-purple);
+}
+
+.optionCard strong,
+.optionCard small {
+  display: block;
+}
+
+.optionCard strong {
+  font-weight: 500;
+}
+
+.optionCard small {
+  margin-top: 6px;
+  color: var(--checkout-muted);
+  font-size: inherit;
+}
+
+@media (max-width: 560px) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+
+  .optionCard {
+    min-height: 82px;
+    border-radius: 24px;
+  }
+}

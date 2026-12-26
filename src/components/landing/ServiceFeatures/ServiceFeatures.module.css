@@ -1,0 +1,27 @@
+.section {
+  width: 100%;
+  background: #10051b;
+  padding: clamp(8px, 1.5vw, 20px) 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.brandStrip {
+  width: 100%;
+  height: auto;
+  display: block;
+}

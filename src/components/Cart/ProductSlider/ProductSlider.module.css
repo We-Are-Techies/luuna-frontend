@@ -1,0 +1,141 @@
+.section {
+  width: 100%;
+  margin-top: 55px;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+
+  margin-bottom: 24px;
+}
+
+.header h2 {
+  grid-column: 2;
+
+  margin: 0;
+
+  color: #ffffff;
+
+  font-family: var(--font-black-han-sans), sans-serif;
+  font-size: 50px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 60px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.sliderContainer {
+  position: relative;
+  width: 100%;
+}
+
+.controls {
+  position: absolute;
+  z-index: 3;
+  top: 127px;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.controls button {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+
+  background: rgba(19, 8, 35, 0.72);
+  color: #ffffff;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.previousButton {
+  transform: translateX(-35%);
+}
+
+.nextButton {
+  transform: translateX(35%);
+}
+
+.controls button:hover:not(:disabled) {
+  background: #825fa7;
+}
+
+.controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.slider {
+  width: 100%;
+
+  display: flex;
+
+  gap: 36px;
+
+  overflow-x: auto;
+
+  scroll-behavior: smooth;
+
+  padding-bottom: 16px;
+
+  scrollbar-width: none;
+}
+
+.slider::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .section {
+    margin-top: 40px;
+  }
+
+  .header {
+    margin-bottom: 18px;
+  }
+
+  .header h2 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .slider {
+    gap: 16px;
+  }
+
+  .controls {
+    top: 110px;
+  }
+
+  .controls button {
+    width: 28px;
+    height: 28px;
+  }
+
+  .previousButton,
+  .nextButton {
+    transform: none;
+  }
+}

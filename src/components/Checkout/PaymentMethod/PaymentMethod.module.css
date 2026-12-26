@@ -1,0 +1,79 @@
+.paymentTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #d8e1ea;
+  color: #414c5a;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tab:has(input:checked) {
+  background: var(--checkout-purple);
+  color: white;
+}
+
+.tab:has(input:focus-visible) {
+  outline: 2px solid #8153ad;
+  outline-offset: 3px;
+}
+
+.tab input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.tab img[src$="/upi.svg"] {
+  padding: 2px 4px;
+  box-sizing: content-box;
+  border-radius: 4px;
+  background: #d8e1ea;
+}
+
+.tab:has(input:checked) img[alt=""] {
+  filter: brightness(0) invert(1);
+}
+
+.tab:not(:has(input:checked)) img[alt=""] {
+  filter: brightness(0) opacity(0.65);
+}
+
+.paymentDetails {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid rgb(194 198 216 / 30%);
+  border-radius: 30px;
+  background: #f2f3ff;
+  color: var(--checkout-ink);
+}
+
+.paymentDetails svg {
+  flex: none;
+}
+
+.paymentDetails p {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.paymentDetails span {
+  color: var(--checkout-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
