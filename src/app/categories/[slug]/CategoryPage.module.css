@@ -420,7 +420,7 @@
 
 .productMedia {
   position: relative;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1.2 / 1;
   margin-bottom: 8px;
   overflow: hidden;
   border-radius: 10px;
@@ -501,14 +501,14 @@
 }
 
 .oldPrice {
-  color: #a99bb8;
-  font-size: clamp(0.72rem, 0.82vw, 0.8rem);
+  color: #ab9db4;
+  font-size: 0.7rem;
   text-decoration: line-through;
 }
 
 .currentPrice {
-  color: #ffffff;
-  font-size: clamp(0.8rem, 0.9vw, 0.9rem);
+  color: #f5eff7;
+  font-size: 0.7rem;
   font-weight: 700;
 }
 
