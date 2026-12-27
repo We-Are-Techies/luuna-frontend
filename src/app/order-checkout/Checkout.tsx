@@ -265,7 +265,6 @@ export default function Checkout() {
                       required
                       pattern="[1-9][0-9]{5}"
                       title="Enter a six-digit Indian pincode"
-                      placeholder="Enter pincode"
                     />
                   </div>
                 </CheckoutSection>

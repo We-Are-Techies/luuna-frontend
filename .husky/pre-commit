@@ -1,2 +1,12 @@
 #!/bin/sh
+if ! command -v npm >/dev/null 2>&1; then
+  for dir in "/c/Program Files/nodejs" "/c/Program Files (x86)/nodejs"; do
+    if [ -x "$dir/npm" ] || [ -f "$dir/npm.cmd" ]; then
+      PATH="$dir:$PATH"
+      export PATH
+      break
+    fi
+  done
+fi
+
 npm run lint-staged

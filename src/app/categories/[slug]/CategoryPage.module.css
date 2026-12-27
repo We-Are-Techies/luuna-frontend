@@ -703,3 +703,11 @@
     transform: none;
   }
 }
+
+/* DC category footer keeps the brand description on a single line at desktop widths */
+@media (min-width: 1024px) {
+  .dcPage .footerFade footer section:first-child > p:first-of-type {
+    max-width: none;
+    white-space: nowrap;
+  }
+}

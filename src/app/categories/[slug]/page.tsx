@@ -239,7 +239,7 @@ export default async function CategoryPage({
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${isDc ? styles.dcPage : ""}`}>
       <LoginOfferBar />
       <Navbar />
 
@@ -477,7 +477,14 @@ export default async function CategoryPage({
           {hasApiProducts ? (
             <ul className={styles.productGrid}>
               {apiProducts.map((product) => {
-                const [productImage] = getProductImages(product);
+                const [fallbackImage] = getProductImages(product);
+                const firstImage = product.images[0];
+                const productImage = isDc
+                  ? firstImage?.originalUrl ||
+                    firstImage?.imageUrl ||
+                    firstImage?.displayUrl ||
+                    fallbackImage
+                  : fallbackImage;
                 const original = Number(product.basePrice);
                 const current = Number(product.finalPrice);
                 const discount =
@@ -590,7 +597,14 @@ export default async function CategoryPage({
         </div>
       </main>
       <div className={styles.footerFade}>
-        <Footer compact />
+        <Footer
+          compact
+          brandDescription={
+            isDc
+              ? "Discover our unique anime and superhero collection since 2024."
+              : undefined
+          }
+        />
       </div>
     </div>
   );
