@@ -57,7 +57,7 @@
   object-position: right center;
 }
 
-.marvelBannerArtwork {
+.brandBannerArtwork {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -83,12 +83,46 @@
   object-fit: contain;
 }
 
-.marvelMaskImage {
+.brandMaskImage {
   display: block;
   width: auto;
   height: clamp(28px, 4.9vw, 68px);
   object-fit: contain;
   flex-shrink: 0;
+}
+
+.dcBanner {
+  overflow: hidden;
+}
+
+.dcBanner .bannerInner {
+  position: relative;
+}
+
+/*
+ * Figma reference: the mask artwork spans the full height of the white
+ * banner and sits centered about two-thirds of the way across the banner.
+ * The square PNG has built-in white padding around the artwork, so the
+ * image is scaled past the banner height and re-centered on the artwork
+ * itself; the banner clips the outer white margin at its edges.
+ */
+.dcMaskImage {
+  position: absolute;
+  top: 50%;
+  left: 65.3%;
+  width: auto;
+  height: 114.54%;
+  max-width: none;
+  transform: translate(-50%, -51.32%);
+  pointer-events: none;
+}
+
+/* Below 600px the Navbar logo centers at 54% and hangs into the banner;
+   offset from that center so the ears clear the logo on small screens. */
+@media (max-width: 600px) {
+  .dcMaskImage {
+    left: calc(54% + 88px);
+  }
 }
 
 /* Main section on #140824 transitioning cleanly at the bottom into the lavender footer */
@@ -170,20 +204,34 @@
 }
 
 .toolbarPill:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
+  outline: 2px solid #140824;
+  outline-offset: -4px;
 }
 
 .toolbarPill::-webkit-details-marker {
   display: none;
 }
 
+.filterPill,
+.categoryPill {
+  min-height: 24px;
+  gap: 4px;
+  padding: 2px 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
 .filterPill {
-  min-width: 96px;
+  min-width: 92px;
 }
 
 .categoryPill {
   min-width: 112px;
+}
+
+.toolbarIcon {
+  flex-shrink: 0;
 }
 
 .pillChevron {
@@ -216,10 +264,19 @@
   gap: 6px;
   margin-right: auto;
   padding-left: 4px;
-  color: #c2a7dc;
+  color: #8c67ac;
   font-size: 0.82rem;
-  font-weight: 500;
+  font-weight: 700;
   letter-spacing: 0.01em;
+}
+
+.productCountTag {
+  flex-shrink: 0;
+}
+
+.productCountTag circle {
+  fill: #140824;
+  stroke: none;
 }
 
 .sortWrapper {

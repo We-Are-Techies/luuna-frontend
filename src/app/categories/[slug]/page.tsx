@@ -1,14 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowDownUp,
-  Check,
-  ChevronDown,
-  Shapes,
-  SlidersHorizontal,
-  Tag,
-} from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, Settings2, Tag } from "lucide-react";
 
 import Footer from "@/components/landing/Footer/Footer";
 import LoginOfferBar from "@/components/landing/LoginOfferBar/LoginOfferBar";
@@ -208,6 +201,8 @@ export default async function CategoryPage({
   const meta = catalog?.meta;
   const isMarvel =
     slug.toLowerCase() === "marvel" || name.trim().toLowerCase() === "marvel";
+  const isDc =
+    slug.toLowerCase() === "dc" || name.trim().toLowerCase() === "dc";
   const normalizedCategoryKey = (
     canonicalSlug ??
     aliases[slug.toLowerCase()] ??
@@ -248,7 +243,9 @@ export default async function CategoryPage({
       <LoginOfferBar />
       <Navbar />
 
-      <header className={styles.banner}>
+      <header
+        className={isDc ? `${styles.banner} ${styles.dcBanner}` : styles.banner}
+      >
         <div className={styles.bannerInner}>
           <h1 className={styles.categoryHeading}>
             {isMarvel ? (
@@ -259,41 +256,54 @@ export default async function CategoryPage({
               name
             )}
           </h1>
-          <div className={styles.marvelBannerArtwork}>
-            {isMarvel ? (
-              <div className={styles.marvelLogoFrame}>
+          {isMarvel || isDc ? (
+            <div className={styles.brandBannerArtwork}>
+              {isMarvel ? (
+                <>
+                  <div className={styles.marvelLogoFrame}>
+                    <Image
+                      src="/images/categories/marvel-logo.png"
+                      alt="Marvel logo"
+                      width={580}
+                      height={734}
+                      unoptimized
+                      className={styles.marvelLogoImage}
+                    />
+                  </div>
+                  <Image
+                    src="/images/categories/marvel-mask.png"
+                    alt="Marvel Deadpool mask"
+                    width={144}
+                    height={191}
+                    unoptimized
+                    className={styles.brandMaskImage}
+                  />
+                </>
+              ) : (
                 <Image
-                  src="/images/categories/marvel-logo.png"
-                  alt="Marvel logo"
-                  width={580}
-                  height={734}
+                  src="/images/categories/batman-mask.png"
+                  alt="Batman mask"
+                  width={2048}
+                  height={2048}
                   unoptimized
-                  className={styles.marvelLogoImage}
+                  className={`${styles.brandMaskImage} ${styles.dcMaskImage}`}
+                />
+              )}
+            </div>
+          ) : (
+            image && (
+              <div className={styles.bannerArtwork}>
+                <Image
+                  src={image}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="(max-width: 639px) 120px, 210px"
+                  className={styles.bannerArtworkImage}
                 />
               </div>
-            ) : (
-              image && (
-                <div className={styles.bannerArtwork}>
-                  <Image
-                    src={image}
-                    alt=""
-                    fill
-                    unoptimized
-                    sizes="(max-width: 639px) 120px, 210px"
-                    className={styles.bannerArtworkImage}
-                  />
-                </div>
-              )
-            )}
-            <Image
-              src="/images/categories/marvel-mask.png"
-              alt={isMarvel ? "Marvel Deadpool mask" : `${name} mask`}
-              width={144}
-              height={191}
-              unoptimized
-              className={styles.marvelMaskImage}
-            />
-          </div>
+            )
+          )}
         </div>
       </header>
 
@@ -302,7 +312,12 @@ export default async function CategoryPage({
           <div className={styles.toolbar}>
             <details name="category-toolbar" className={styles.toolbarGroup}>
               <summary className={`${styles.toolbarPill} ${styles.filterPill}`}>
-                <SlidersHorizontal size={16} aria-hidden="true" />
+                <Settings2
+                  size={15}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className={styles.toolbarIcon}
+                />
                 <span>Filter</span>
                 {(minPrice || maxPrice) && (
                   <span className={styles.activeBadge}>
@@ -311,7 +326,8 @@ export default async function CategoryPage({
                   </span>
                 )}
                 <ChevronDown
-                  size={15}
+                  size={18}
+                  strokeWidth={2.2}
                   aria-hidden="true"
                   className={styles.pillChevron}
                 />
@@ -366,10 +382,27 @@ export default async function CategoryPage({
               <summary
                 className={`${styles.toolbarPill} ${styles.categoryPill}`}
               >
-                <Shapes size={16} aria-hidden="true" />
+                <svg
+                  className={styles.toolbarIcon}
+                  viewBox="0 0 24 24"
+                  width={14}
+                  height={14}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="2" width="8" height="7.6" rx="0.6" />
+                  <circle cx="18" cy="5.85" r="3.85" />
+                  <path d="M6 15.2 2.2 21.7h7.6Z" />
+                  <path d="M18 15.1v6.5M14.4 18.35h7.2" />
+                </svg>
                 <span>Category</span>
                 <ChevronDown
-                  size={15}
+                  size={18}
+                  strokeWidth={2.2}
                   aria-hidden="true"
                   className={styles.pillChevron}
                 />
@@ -394,7 +427,13 @@ export default async function CategoryPage({
             </details>
 
             <span className={styles.productCount}>
-              <Tag size={15} aria-hidden="true" />
+              <Tag
+                size={15}
+                fill="currentColor"
+                strokeWidth={1.5}
+                aria-hidden="true"
+                className={styles.productCountTag}
+              />
               <span>{totalCount} Products</span>
             </span>
 

@@ -101,7 +101,9 @@ export default function Footer({
               />
             </span>
           </div>
-          <p>Discover our unique anime and superhero collection since 2024.</p>
+          <p className={styles.brandDescription}>
+            Discover our unique anime and superhero collection since 2024.
+          </p>
           <p className={styles.followTitle}>Follow Us</p>
           <div className={styles.socialLinks} aria-label="Social media links">
             <a href="#facebook" aria-label="Facebook">
