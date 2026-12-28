@@ -11,6 +11,7 @@ import {
   Filter,
   IndianRupee,
   Loader2,
+  Phone,
   Plus,
   ReceiptText,
   RefreshCw,
@@ -46,6 +47,7 @@ function NewBillPanel() {
   const [items, setItems] = useState<BillItem[]>([]);
   const [customerName, setCustomerName] = useState("");
   const [customerNameError, setCustomerNameError] = useState(false);
+  const [customerMobile, setCustomerMobile] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [emailError, setEmailError] = useState(false);
   const [customerAddress, setCustomerAddress] = useState("");
@@ -152,11 +154,12 @@ function NewBillPanel() {
     }
     setCustomerNameError(false);
     const email = customerEmail.trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setEmailError(true);
       return;
     }
     setEmailError(false);
+    const mobile = customerMobile.trim();
     setSaving(true);
     try {
       // 1. Create the POS bill record
@@ -174,7 +177,8 @@ function NewBillPanel() {
       };
       if (user?.id) dto.billedBy = user.id;
       dto.customerName = customerName.trim();
-      dto.customerEmail = email;
+      if (mobile) dto.customerMobile = mobile;
+      if (email) dto.customerEmail = email;
       if (customerAddress) dto.customerAddress = customerAddress;
       if (notes) dto.notes = notes;
       const bill = await billingService.createBill(dto);
@@ -185,6 +189,7 @@ function NewBillPanel() {
       );
       const invoice = await billingService.createInvoice({
         name: customerName.trim(),
+        ...(mobile ? { mobileNumber: mobile } : {}),
         ...(customerAddress ? { address: customerAddress } : {}),
         ...(selectedMethod?.id ? { paymentMethodId: selectedMethod.id } : {}),
         ...(selectedMethod?.value
@@ -214,6 +219,7 @@ function NewBillPanel() {
       // Reset form
       setItems([]);
       setCustomerName("");
+      setCustomerMobile("");
       setCustomerEmail("");
       setCustomerAddress("");
       setDiscountValue(0);
@@ -312,24 +318,40 @@ function NewBillPanel() {
               </div>
               <div>
                 <label
+                  htmlFor="billing-customer-mobile"
+                  className="block text-2xs font-bold text-text-custom/60 uppercase tracking-wider mb-1"
+                >
+                  Mobile Number
+                </label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-custom/40" />
+                  <input
+                    id="billing-customer-mobile"
+                    type="tel"
+                    autoComplete="tel"
+                    placeholder="Mobile number (optional)"
+                    value={customerMobile}
+                    onChange={(e) => setCustomerMobile(e.target.value)}
+                    className="w-full h-9 pl-8 pr-3 border border-border-custom rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary bg-white transition-all"
+                  />
+                </div>
+              </div>
+              <div>
+                <label
                   htmlFor="billing-customer-email"
                   className="block text-2xs font-bold text-text-custom/60 uppercase tracking-wider mb-1"
                 >
-                  Customer email <span className="text-red-500">*</span>{" "}
-                  <span className="text-text-custom/30 normal-case font-normal">
-                    (required)
-                  </span>
+                  Customer email
                 </label>
                 <input
                   id="billing-customer-email"
                   type="email"
-                  required
                   autoComplete="email"
-                  placeholder="customer@example.com"
+                  placeholder="customer@example.com (optional)"
                   value={customerEmail}
                   onChange={(event) => {
                     setCustomerEmail(event.target.value);
-                    if (event.target.value.trim()) setEmailError(false);
+                    if (!event.target.value.trim()) setEmailError(false);
                   }}
                   aria-invalid={emailError}
                   aria-describedby={
@@ -343,9 +365,7 @@ function NewBillPanel() {
                     role="alert"
                     className="mt-1 text-xs text-red-600"
                   >
-                    {customerEmail.trim()
-                      ? "Enter a valid email address."
-                      : "Customer email is required."}
+                    Enter a valid email address.
                   </p>
                 )}
               </div>
