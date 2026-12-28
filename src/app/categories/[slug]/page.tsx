@@ -208,6 +208,8 @@ export default async function CategoryPage({
   const meta = catalog?.meta;
   const isMarvel =
     slug.toLowerCase() === "marvel" || name.trim().toLowerCase() === "marvel";
+  const isDc =
+    slug.toLowerCase() === "dc" || name.trim().toLowerCase() === "dc";
   const normalizedCategoryKey = (
     canonicalSlug ??
     aliases[slug.toLowerCase()] ??
@@ -244,7 +246,7 @@ export default async function CategoryPage({
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${isDc ? styles.dcPage : ""}`}>
       <LoginOfferBar />
       <Navbar />
 
@@ -285,14 +287,46 @@ export default async function CategoryPage({
                 </div>
               )
             )}
-            <Image
-              src="/images/categories/marvel-mask.png"
-              alt={isMarvel ? "Marvel Deadpool mask" : `${name} mask`}
-              width={144}
-              height={191}
-              unoptimized
-              className={styles.marvelMaskImage}
-            />
+            {isDc ? (
+              <svg
+                className={styles.marvelMaskImage}
+                viewBox="0 0 160 140"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="DC Batman graphic"
+                role="img"
+              >
+                <path
+                  d="M80 32 C88 32 94 33 97 35 L102 6 L107 42 C110 52 111 65 108 78 L134 88 C148 94 154 103 150 110 C138 105 127 112 121 120 C111 112 102 117 96 122 L80 122 L64 122 C58 117 49 112 39 120 C33 112 22 105 10 110 C6 103 12 94 26 88 L52 78 C49 65 50 52 53 42 L58 6 L63 35 C66 33 72 32 80 32 Z"
+                  fill="#0A0A0E"
+                />
+                <polygon points="68,60 76,64 75,67 66,64" fill="#FFFFFF" />
+                <polygon points="92,60 84,64 85,67 94,64" fill="#FFFFFF" />
+                <path
+                  d="M80 56 L80 72 M76 58 L80 61 L84 58"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path d="M73 78 L87 78 L85 93 L80 97 L75 93 Z" fill="#FFFFFF" />
+                <path
+                  d="M76 86 L84 86 M78 91 L82 91"
+                  stroke="#0A0A0E"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              <Image
+                src="/images/categories/marvel-mask.png"
+                alt={isMarvel ? "Marvel Deadpool mask" : `${name} mask`}
+                width={144}
+                height={191}
+                unoptimized
+                className={styles.marvelMaskImage}
+              />
+            )}
           </div>
         </div>
       </header>
@@ -302,7 +336,7 @@ export default async function CategoryPage({
           <div className={styles.toolbar}>
             <details name="category-toolbar" className={styles.toolbarGroup}>
               <summary className={`${styles.toolbarPill} ${styles.filterPill}`}>
-                <SlidersHorizontal size={16} aria-hidden="true" />
+                <SlidersHorizontal size={isDc ? 14 : 16} aria-hidden="true" />
                 <span>Filter</span>
                 {(minPrice || maxPrice) && (
                   <span className={styles.activeBadge}>
@@ -311,7 +345,7 @@ export default async function CategoryPage({
                   </span>
                 )}
                 <ChevronDown
-                  size={15}
+                  size={isDc ? 14 : 15}
                   aria-hidden="true"
                   className={styles.pillChevron}
                 />
@@ -366,10 +400,55 @@ export default async function CategoryPage({
               <summary
                 className={`${styles.toolbarPill} ${styles.categoryPill}`}
               >
-                <Shapes size={16} aria-hidden="true" />
+                {isDc ? (
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="1.5"
+                      y="1.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                    <circle
+                      cx="12"
+                      cy="4"
+                      r="2.5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                    <rect
+                      x="1.5"
+                      y="9.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                    <rect
+                      x="9.5"
+                      y="9.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                ) : (
+                  <Shapes size={16} aria-hidden="true" />
+                )}
                 <span>Category</span>
                 <ChevronDown
-                  size={15}
+                  size={isDc ? 14 : 15}
                   aria-hidden="true"
                   className={styles.pillChevron}
                 />
@@ -438,7 +517,14 @@ export default async function CategoryPage({
           {hasApiProducts ? (
             <ul className={styles.productGrid}>
               {apiProducts.map((product) => {
-                const [productImage] = getProductImages(product);
+                const [fallbackImage] = getProductImages(product);
+                const firstImage = product.images[0];
+                const productImage = isDc
+                  ? firstImage?.originalUrl ||
+                    firstImage?.imageUrl ||
+                    firstImage?.displayUrl ||
+                    fallbackImage
+                  : fallbackImage;
                 const original = Number(product.basePrice);
                 const current = Number(product.finalPrice);
                 const discount =
@@ -551,7 +637,14 @@ export default async function CategoryPage({
         </div>
       </main>
       <div className={styles.footerFade}>
-        <Footer compact />
+        <Footer
+          compact
+          brandDescription={
+            isDc
+              ? "Discover our unique anime and superhero collection us since 2024"
+              : undefined
+          }
+        />
       </div>
     </div>
   );

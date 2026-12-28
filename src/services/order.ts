@@ -1,9 +1,9 @@
 import { apiClient } from "./api-client";
 
 export type OrderStatus =
-  "PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
+  "PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 
-export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "NOT_REQUIRED";
 
 export interface OrderProductImage {
   id: string;
@@ -50,6 +50,7 @@ export interface Shipment {
 }
 
 export interface Order {
+  orderType?: "REGULAR" | "REPLACEMENT";
   id: string;
   orderNumber: string;
   userId: string;

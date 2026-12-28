@@ -251,7 +251,9 @@ export const ProductInfo: React.FC<ProductInfoProps> = ({ product }) => {
               Replacement
             </span>
             <span className="text-gray-600 text-[9px] sm:text-[10px] leading-tight mt-0.5">
-              Free 7 days replacement
+              <a href="/replacement-policy" className="underline">
+                Free replacement within 3 days of delivery
+              </a>
             </span>
           </div>
         </div>

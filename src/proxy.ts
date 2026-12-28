@@ -1,5 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+import { env } from "./config/env";
+import { accessClaims } from "./services/access-claims";
+
 /**
  * Protected route prefixes that require authentication.
  */
@@ -10,53 +13,103 @@ const PROTECTED_PREFIXES = ["/admin"];
  */
 const AUTH_ROUTES = ["/login", "/register"];
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const lowerPathname = pathname.toLowerCase();
-  const accessToken = request.cookies.get("access_token")?.value;
+// In-flight work only. Never share responses between different sessions.
+const pending = new Map<string, Promise<string[] | null>>();
+function renew(cookie: string) {
+  const existing = pending.get(cookie);
+  if (existing) return existing;
+  const job = (async () => {
+    const response = await fetch(
+      env.apiBaseUrl.replace(/\/$/, "") + "/auth/refresh",
+      {
+        method: "POST",
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(10000),
+        headers: { cookie: "refresh_token=" + encodeURIComponent(cookie) },
+      },
+    );
+    if (response.status === 401 || response.status === 403) return null;
+    if (!response.ok) throw new Error("Session service unavailable");
+    return response.headers
+      .getSetCookie()
+      .filter((value) => /^(access_token|refresh_token)=/.test(value));
+  })().finally(() => pending.delete(cookie));
+  pending.set(cookie, job);
+  return job;
+}
 
-  let isAuthenticated = false;
-  let role = "";
-
-  // Validate JWT access token structure and expiration
-  if (accessToken && accessToken.trim() !== "") {
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname.toLowerCase();
+  const refresh = request.cookies.get("refresh_token")?.value;
+  if (path === "/login" && request.nextUrl.searchParams.get("expired") === "1")
+    return NextResponse.next();
+  let claims = accessClaims(request.cookies.get("access_token")?.value);
+  let headers: string[] | null = [];
+  const protectedPath =
+    /^\/(admin|profile)(\/|$)/.test(path) && path !== "/profile/wishlist";
+  if (
+    request.method === "GET" &&
+    !claims &&
+    refresh &&
+    (protectedPath ||
+      path === "/profile/wishlist" ||
+      AUTH_ROUTES.includes(path) ||
+      path === "/order-checkout")
+  ) {
     try {
-      const parts = accessToken.split(".");
-      const payloadPart = parts[1];
-      if (parts.length === 3 && payloadPart) {
-        const payloadStr = atob(
-          payloadPart.replace(/-/g, "+").replace(/_/g, "/"),
+      headers = await renew(refresh);
+      if (headers) {
+        const nextCookies = headers.map((raw) => raw.split(";")[0]!.split("="));
+        claims = accessClaims(
+          nextCookies.find(([key]) => key === "access_token")?.[1],
         );
-        const payload = JSON.parse(payloadStr);
-
-        const currentTime = Math.floor(Date.now() / 1000);
         if (
-          payload.exp &&
-          typeof payload.exp === "number" &&
-          payload.exp > currentTime
-        ) {
-          isAuthenticated = true;
-          role = (payload.role || "")
-            .toString()
-            .toLowerCase()
-            .replace(/[-_]/g, " ")
-            .trim();
-        }
+          !claims ||
+          !nextCookies.some(([key, value]) => key === "refresh_token" && value)
+        )
+          throw new Error("Incomplete session");
+        for (const [name, value] of nextCookies)
+          request.cookies.set(name!, value!);
       }
     } catch {
-      // Invalid token structure or parsing failure
-      isAuthenticated = false;
+      if (protectedPath)
+        return new NextResponse(
+          "Session renewal temporarily unavailable. Please retry.",
+          {
+            status: 503,
+            headers: { "Cache-Control": "no-store", "Retry-After": "5" },
+          },
+        );
+      return NextResponse.next();
     }
   }
+  const response = route(request, claims?.role, Boolean(headers?.length));
+  if (headers === null) {
+    response.cookies.delete("access_token");
+    response.cookies.delete("refresh_token");
+  } else
+    for (const header of headers) response.headers.append("Set-Cookie", header);
+  if (headers === null || headers.length)
+    response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
 
+function route(
+  request: NextRequest,
+  currentRole: string | undefined,
+  refreshed: boolean,
+) {
+  const next = () =>
+    refreshed
+      ? NextResponse.next({ request: { headers: request.headers } })
+      : NextResponse.next();
+  const { pathname } = request.nextUrl;
+  const lowerPathname = pathname.toLowerCase();
+  const isAuthenticated = currentRole !== undefined;
+  const role = currentRole ?? "";
   const isAdminRole = role === "admin" || role === "super admin";
   const isBillingUser = role === "billing user";
-
-  // Helper to clear invalid/expired auth cookies on redirect
-  const clearAuthCookies = (response: NextResponse) => {
-    response.cookies.set("access_token", "", { maxAge: 0, path: "/" });
-    response.cookies.set("refresh_token", "", { maxAge: 0, path: "/" });
-  };
 
   // 1. Protection for /admin routes
   const isProtectedRoute = PROTECTED_PREFIXES.some((prefix) =>
@@ -66,13 +119,11 @@ export function proxy(request: NextRequest) {
     if (!isAuthenticated) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname + request.nextUrl.search);
-      const res = NextResponse.redirect(loginUrl);
-      if (accessToken) {
-        clearAuthCookies(res);
-      }
-      return res;
+      return NextResponse.redirect(loginUrl);
     }
 
+    if (lowerPathname.startsWith("/admin/replacements") && role !== "admin")
+      return NextResponse.redirect(new URL("/", request.url));
     // Only admin and billing user roles can access /admin routes
     if (!isAdminRole && !isBillingUser) {
       return NextResponse.redirect(new URL("/", request.url));
@@ -98,11 +149,7 @@ export function proxy(request: NextRequest) {
     if (!isAuthenticated) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname + request.nextUrl.search);
-      const res = NextResponse.redirect(loginUrl);
-      if (accessToken) {
-        clearAuthCookies(res);
-      }
-      return res;
+      return NextResponse.redirect(loginUrl);
     }
 
     // Admin/Billing accounts should be routed to their respective dashboards instead of customer profile
@@ -113,7 +160,7 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin/billing", request.url));
     }
 
-    return NextResponse.next();
+    return next();
   }
 
   // 3. Redirect already-authenticated users away from auth routes (/login, /register)
@@ -139,7 +186,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  return NextResponse.next();
+  return next();
 }
 
 export const config = {

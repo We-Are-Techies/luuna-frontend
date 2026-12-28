@@ -19,23 +19,20 @@ import {
 } from "@/components/admin";
 import { useToast } from "@/providers/toast-provider";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import {
-  addActivityLog,
-  setProducts,
-  updateInventoryStock,
-} from "@/redux/slices/admin-slice";
+import { setProducts } from "@/redux/slices/admin-slice";
+import { allAdminProducts } from "@/services/admin-products";
 import { apiClient } from "@/services/api-client";
 import { type InventoryItem, type Product } from "@/types/admin";
 
 interface AdjustmentFormValues {
-  adjustmentType: "add" | "remove" | "set";
   quantity: number;
-  reserved: number;
-  warehouse: string;
+  adjustmentType: "add" | "remove";
   reason: string;
 }
 
 export default function InventoryPage() {
+  const [revision, refresh] = useState(0);
+  const [requestId, setRequestId] = useState("");
   const dispatch = useAppDispatch();
   const {
     success: toastSuccess,
@@ -49,9 +46,11 @@ export default function InventoryPage() {
     async function fetchInventoryProducts() {
       try {
         setLoading(true);
-        const res = await apiClient<{ data: { data: any[] } }>("/products");
-        if (res && res.data && Array.isArray(res.data.data)) {
-          const mapped: Product[] = res.data.data.map((p: any) => ({
+        dispatch(setProducts([]));
+        const products = await allAdminProducts();
+        {
+          const mapped: Product[] = products.map((p) => ({
+            inventories: p.inventories,
             id: p.id,
             name: p.name,
             sku: p.sku,
@@ -77,7 +76,7 @@ export default function InventoryPage() {
       }
     }
     fetchInventoryProducts();
-  }, [dispatch]);
+  }, [dispatch, revision]);
 
   // Search & Filters State
   const [searchTerm, setSearchTerm] = useState("");
@@ -93,24 +92,20 @@ export default function InventoryPage() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<AdjustmentFormValues>({
     defaultValues: {
       adjustmentType: "add",
-      quantity: 5,
-      reserved: 0,
-      warehouse: "Warehouse East",
       reason: "",
     },
   });
 
   const handleAdjustClick = (item: InventoryItem) => {
+    setRequestId(crypto.randomUUID());
     setSelectedItem(item);
     reset({
       adjustmentType: "add",
       quantity: 5,
-      reserved: item.reserved,
-      warehouse: item.warehouse,
       reason: "",
     });
     setAdjustmentModalOpen(true);
@@ -129,6 +124,7 @@ export default function InventoryPage() {
     const headers = [
       "SKU Code",
       "Product Details",
+      "Warehouse",
       "Current Stock",
       "Reserved Units",
       "Available to Sell",
@@ -138,6 +134,7 @@ export default function InventoryPage() {
     const rows = inventory.map((item) => [
       `"${item.sku.replace(/"/g, '""')}"`,
       `"${item.productName.replace(/"/g, '""')}"`,
+      `"${item.warehouse.replace(/"/g, '""')}"`,
       item.stock,
       item.reserved,
       item.available,
@@ -180,8 +177,10 @@ export default function InventoryPage() {
         "Product Name",
         "Product Code (SKU)",
         "Barcode",
-        "Initial Added Stock",
-        "Sold Quantity (Last 30 Days)",
+        "From (UTC)",
+        "Until (UTC, exclusive)",
+        "Purchases (30 days, recorded history only)",
+        "Purchase returns (30 days, recorded history only)",
         "Balance Stock",
       ];
 
@@ -189,8 +188,10 @@ export default function InventoryPage() {
         `"${String(item.name).replace(/"/g, '""')}"`,
         `"${String(item.sku).replace(/"/g, '""')}"`,
         `"${String(item.barcode).replace(/"/g, '""')}"`,
-        item.initialStock,
-        item.soldQuantity,
+        item.start,
+        item.end,
+        item.purchases,
+        item.returns,
         item.balanceStock,
       ]);
 
@@ -221,52 +222,22 @@ export default function InventoryPage() {
   const onSubmitAdjustment = async (data: AdjustmentFormValues) => {
     if (!selectedItem) return;
 
-    let finalStock = selectedItem.stock;
-    let changeLabel = "";
-
-    if (data.adjustmentType === "add") {
-      finalStock += data.quantity;
-      changeLabel = `+${data.quantity} Restock`;
-    } else if (data.adjustmentType === "remove") {
-      finalStock = Math.max(0, finalStock - data.quantity);
-      changeLabel = `-${data.quantity} Dispatched`;
-    } else {
-      finalStock = data.quantity;
-      changeLabel = `Set to ${data.quantity}`;
-    }
-
     try {
-      const productId = selectedItem.id.startsWith("inv-")
-        ? selectedItem.id.replace("inv-", "")
-        : selectedItem.id;
-
-      const res = await apiClient<any>(`/products/${productId}/inventory`, {
-        method: "PUT",
-        body: JSON.stringify({
-          totalStock: finalStock,
-          reservedStock: data.reserved,
-          availableStock: finalStock - data.reserved,
-        }),
-      });
-
-      // Dispatch update
-      dispatch(
-        updateInventoryStock({
-          id: selectedItem.id,
-          stock: finalStock,
-          reserved: data.reserved,
-          warehouse: selectedItem.warehouse,
-        }),
+      const res = await apiClient<any>(
+        `/products/${selectedItem.productId}/inventory`,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            requestId,
+            inventoryId: selectedItem.id,
+            type:
+              data.adjustmentType === "add" ? "PURCHASE" : "PURCHASE_RETURN",
+            quantity: data.quantity,
+            reason: data.reason,
+          }),
+        },
       );
-
-      dispatch(
-        addActivityLog({
-          user: "Admin Sarah",
-          action: `Adjusted inventory of ${selectedItem.productName} (${changeLabel})`,
-          module: "Inventory",
-          status: "success",
-        }),
-      );
+      refresh((v) => v + 1);
 
       setAdjustmentModalOpen(false);
       toastSuccess(
@@ -364,6 +335,7 @@ export default function InventoryPage() {
         </div>
         <div className="flex gap-2 shrink-0 self-start sm:self-auto">
           <Button
+            disabled={loading}
             onClick={handleExportCSV}
             variant="outline"
             className="flex items-center gap-1.5"
@@ -395,7 +367,7 @@ export default function InventoryPage() {
                 The following SKU listings are either low or out of stock:{" "}
                 {lowStockItemsList.map((item, idx) => (
                   <span key={item.id} className="font-bold text-red-800">
-                    {item.productName} ({item.stock} left)
+                    {item.productName} ({item.available} available)
                     {idx < lowStockItemsList.length - 1 ? ", " : ""}
                   </span>
                 ))}
@@ -429,9 +401,9 @@ export default function InventoryPage() {
                   onChange={(e) => setWarehouseFilter(e.target.value)}
                   options={[
                     { value: "all", label: "All Warehouses" },
-                    { value: "Warehouse East", label: "Warehouse East" },
-                    { value: "Warehouse West", label: "Warehouse West" },
-                    { value: "Warehouse Central", label: "Warehouse Central" },
+                    ...Array.from(
+                      new Set(inventory.map((i) => i.warehouse)),
+                    ).map((value) => ({ value, label: value })),
                   ]}
                 />
                 <Select
@@ -472,6 +444,7 @@ export default function InventoryPage() {
             </Button>
             <Button
               variant="primary"
+              disabled={isSubmitting}
               onClick={handleSubmit(onSubmitAdjustment)}
             >
               Apply Adjustment
@@ -504,9 +477,8 @@ export default function InventoryPage() {
               label="Adjustment Action"
               {...register("adjustmentType")}
               options={[
-                { value: "add", label: "Add Stock (+)" },
-                { value: "remove", label: "Remove Stock (-)" },
-                { value: "set", label: "Set Absolute Stock (=)" },
+                { value: "add", label: "Purchase" },
+                { value: "remove", label: "Purchase Return" },
               ]}
             />
             <Input
@@ -514,20 +486,18 @@ export default function InventoryPage() {
               type="number"
               {...register("quantity", {
                 valueAsNumber: true,
+                min: 1,
+                validate: (v) =>
+                  (Number.isInteger(v) && v > 0) || "Enter a positive integer",
                 required: "Quantity is required",
               })}
               error={errors.quantity?.message}
-            />
-            <Input
-              label="Adjust Reserved Units"
-              type="number"
-              {...register("reserved", { valueAsNumber: true })}
             />
           </div>
 
           <Input
             label="Adjustment Reason Description"
-            {...register("reason", { required: "Reason is required" })}
+            {...register("reason")}
             error={errors.reason?.message}
             placeholder="e.g. Restock batch from supplier, Inventory check audit"
           />

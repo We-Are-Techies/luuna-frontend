@@ -28,10 +28,7 @@ import { getProfileApi } from "@/services/profile";
 interface FAQItem {
   id: number;
   category:
-    | "Orders & Payments"
-    | "Shipping & Delivery"
-    | "Replace & Refunds"
-    | "Account";
+    "Orders & Payments" | "Shipping & Delivery" | "Replacements" | "Account";
   question: string;
   answer: string;
 }
@@ -64,7 +61,7 @@ const FAQS: FAQItem[] = [
     category: "Orders & Payments",
     question: "Can I modify or cancel my order?",
     answer:
-      "Yes, you can cancel your order directly from the 'My Orders' section in your profile as long as it is still in 'Pending' or 'Processing' status. Once an order is Shipped or out for delivery, it cannot be modified or cancelled, but you may request a replacement or return once delivered.",
+      "Yes, you can cancel your order directly from the 'My Orders' section in your profile as long as it is still in 'Pending' or 'Processing' status. Once an order is Shipped or out for delivery, it cannot be modified or cancelled, but you may request a replacement once delivered.",
   },
   {
     id: 5,
@@ -72,7 +69,7 @@ const FAQS: FAQItem[] = [
     question:
       "What should I do if my payment is successful but my order isn't confirmed?",
     answer:
-      "Don't worry! In rare instances, bank gateways may experience a brief synchronization delay. Please wait 10 to 15 minutes and refresh your 'My Orders' page. If the order still does not appear, please send your payment transaction ID or UPI reference to our support email at luuna@gmail.com, and our team will resolve it or process an immediate refund.",
+      "Don't worry! In rare instances, bank gateways may experience a brief synchronization delay. Please wait 10 to 15 minutes and refresh your 'My Orders' page. If the order still does not appear, please send your payment transaction ID or UPI reference to our support email at luuna@gmail.com, and our team will resolve it.",
   },
 
   // ── Shipping & Delivery ──
@@ -98,27 +95,27 @@ const FAQS: FAQItem[] = [
       "Once your package is dispatched, you will receive an SMS and email notification with your tracking details. You can also view live tracking updates, courier company name, and airway bill (AWB) number under 'My Orders' > 'View Details'.",
   },
 
-  // ── Replace & Refunds ──
+  // ── Replacements ──
   {
     id: 9,
-    category: "Replace & Refunds",
+    category: "Replacements",
     question: "What is your replacement policy?",
     answer:
-      "We offer a customer-friendly 7-day replacement policy for all eligible items. If your item is defective, damaged in transit, or has missing components, you can request a replacement within 7 days of delivery with original packaging and tags intact.",
+      "Request a free replacement within 3 days (72 hours) of delivery through My Orders.",
   },
   {
     id: 10,
-    category: "Replace & Refunds",
+    category: "Replacements",
     question: "What if I receive a damaged or incorrect product?",
     answer:
-      "We sincerely apologize if this happens! Please contact our customer support team at luuna@gmail.com within 48 hours of delivery with photos or a short unboxing video of the damaged/incorrect product and your order ID. We will promptly arrange a free reverse pickup and dispatch a replacement or issue a full refund.",
+      "Open the delivered order, select Request replacement and upload photos. A video is optional.",
   },
   {
     id: 11,
-    category: "Replace & Refunds",
-    question: "How long does a refund take?",
+    category: "Replacements",
+    question: "How do I track a replacement?",
     answer:
-      "Once a return or cancellation is approved, refunds are initiated immediately. For UPI and debit cards, the amount reflects within 2 to 4 business days. For credit cards and net banking, it typically reflects in your bank statement within 5 to 7 business days.",
+      "Find updates in My Orders. We will also send important decisions by email.",
   },
 
   // ── Account ──
@@ -399,7 +396,7 @@ export default function HelpSupportPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search questions (e.g. delivery time, track order, refund, pan india)..."
+                placeholder="Search questions (e.g. delivery time, track order, replacement, pan india)..."
                 className="w-full bg-[#fdfcff] border border-gray-200 text-xs sm:text-sm rounded-xl py-2.5 pl-10 pr-4 text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#6B21A8] focus:ring-1 focus:ring-[#6B21A8] transition-colors"
               />
               {searchQuery && (
@@ -420,7 +417,7 @@ export default function HelpSupportPage() {
                   "ALL",
                   "Orders & Payments",
                   "Shipping & Delivery",
-                  "Replace & Refunds",
+                  "Replacements",
                   "Account",
                 ] as const
               ).map((cat) => {
@@ -624,7 +621,7 @@ export default function HelpSupportPage() {
                     <option value="Shipping & Delivery">
                       Shipping & Delivery
                     </option>
-                    <option value="Replace & Refunds">Replace & Refunds</option>
+                    <option value="Replacements">Replacements</option>
                     <option value="Account">Account</option>
                     <option value="Other">Other Inquiry</option>
                   </select>

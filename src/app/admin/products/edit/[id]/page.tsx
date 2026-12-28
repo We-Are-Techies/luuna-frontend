@@ -38,8 +38,6 @@ interface ProductFormValues {
   basePrice: number;
   discountPrice?: number | null;
   taxPercentage: number;
-  stock: number;
-  reservedStock: number;
   alertLevel: number;
   statusId: string;
   description: string;
@@ -148,8 +146,6 @@ export default function EditProductPage() {
               ? Number(prod.discountPrice)
               : null,
             taxPercentage: Number(prod.taxPercentage || 0),
-            stock: prod.stock,
-            reservedStock: prod.reservedStock || 0,
             alertLevel: 10,
             statusId: prod.statusId,
             description: prod.description || "",
@@ -412,13 +408,6 @@ export default function EditProductPage() {
       return;
     }
 
-    if (Number(data.reservedStock) > Number(data.stock)) {
-      setApiError(
-        "Validation Error: Reserved stock cannot exceed total stock quantity.",
-      );
-      return;
-    }
-
     if (images.length === 0) {
       setApiError("Validation Error: Please upload at least 1 product image.");
       return;
@@ -463,10 +452,6 @@ export default function EditProductPage() {
         finalPrice: data.discountPrice
           ? Number(data.discountPrice)
           : Number(data.basePrice),
-        stock: Number(data.stock || 0),
-        reservedStock: Number(data.reservedStock || 0),
-        availableStock:
-          Number(data.stock || 0) - Number(data.reservedStock || 0),
         statusId: fallbackStatusId,
         categoryIds: cleanedCategoryIds,
         adultcontent: data.is18Plus,
@@ -817,20 +802,6 @@ export default function EditProductPage() {
                 label="SKU Code"
                 {...register("sku", { required: "SKU barcode is required" })}
                 error={errors.sku?.message}
-              />
-              <Input
-                label="Stock Quantity"
-                type="number"
-                {...register("stock", {
-                  valueAsNumber: true,
-                  required: "Stock volume is required",
-                })}
-                error={errors.stock?.message}
-              />
-              <Input
-                label="Reserved Stock"
-                type="number"
-                {...register("reservedStock", { valueAsNumber: true })}
               />
               <Input
                 label="Alert Level Threshold"

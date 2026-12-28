@@ -31,9 +31,11 @@ const policyLinks = [
 export default function Footer({
   compact = false,
   showPaymentStrip = false,
+  brandDescription = "Discover our unique anime and superhero collection since 2024.",
 }: {
   compact?: boolean;
   showPaymentStrip?: boolean;
+  brandDescription?: string | undefined;
 }) {
   return (
     <footer
@@ -101,7 +103,7 @@ export default function Footer({
               />
             </span>
           </div>
-          <p>Discover our unique anime and superhero collection since 2024.</p>
+          <p>{brandDescription}</p>
           <p className={styles.followTitle}>Follow Us</p>
           <div className={styles.socialLinks} aria-label="Social media links">
             <a href="#facebook" aria-label="Facebook">

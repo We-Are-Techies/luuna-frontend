@@ -1,29 +1,16 @@
-"use client";
-
 import Image from "next/image";
+
+import { env } from "@/config/env";
+
+import { ReviewCarousel } from "./ReviewCarousel";
 
 import styles from "./Testmonials.module.css";
 
 type Testimonial = {
-  id: string;
   name: string;
   rating: number;
   review: string;
 };
-
-const genuineReview: Testimonial = {
-  id: "review-genuine",
-  name: "M. Harshinie",
-  rating: 5,
-  review:
-    "Luuna's products are amazing! The quality is top-notch, and the design are so unique and fun!",
-};
-
-const reviewCards: Testimonial[] = [
-  { ...genuineReview, id: "review-card-left" },
-  { ...genuineReview, id: "review-card-center" },
-  { ...genuineReview, id: "review-card-right" },
-];
 
 function StarIcon() {
   return (
@@ -40,7 +27,30 @@ function StarIcon() {
   );
 }
 
-export default function Testimonials() {
+export default async function Testimonials() {
+  let reviewCards: Testimonial[];
+  try {
+    const response = await fetch(
+      env.apiBaseUrl.replace(/\/+$/, "") + "/user-reviews/testimonials",
+      { cache: "no-store", signal: AbortSignal.timeout(3500) },
+    );
+    if (!response.ok) return null;
+    const { data } = await response.json();
+    if (!Array.isArray(data)) return null;
+    reviewCards = data.filter(
+      (item) =>
+        typeof item?.name === "string" &&
+        item.name.trim() &&
+        typeof item.review === "string" &&
+        item.review.trim() &&
+        Number.isInteger(item.rating) &&
+        item.rating >= 1 &&
+        item.rating <= 5,
+    );
+  } catch {
+    return null;
+  }
+  if (!reviewCards.length) return null;
   return (
     <section className={styles.testimonials} aria-label="Customer reviews">
       <div className={styles.centerArtWrapper} aria-hidden="true">
@@ -54,33 +64,23 @@ export default function Testimonials() {
         <div className={styles.artOverlay} />
       </div>
 
-      <div className={styles.track}>
-        {[false, true].map((duplicate) => (
-          <div
-            key={duplicate ? "repeat" : "reviews"}
-            className={styles.reviewGroup}
-            aria-hidden={duplicate || undefined}
-          >
-            {reviewCards.map((item) => (
-              <article className={styles.card} key={item.id}>
-                <div
-                  className={styles.stars}
-                  role="img"
-                  aria-label={`${item.rating} out of 5 stars`}
-                >
-                  {Array.from({ length: item.rating }).map((_, i) => (
-                    <StarIcon key={i} />
-                  ))}
-                </div>
-                <blockquote className={styles.reviewText}>
-                  {item.review}
-                </blockquote>
-                <p className={styles.authorName}>{item.name}</p>
-              </article>
-            ))}
-          </div>
+      <ReviewCarousel>
+        {reviewCards.map((item) => (
+          <article className={styles.card} key={item.review}>
+            <div
+              className={styles.stars}
+              role="img"
+              aria-label={`${item.rating} out of 5 stars`}
+            >
+              {Array.from({ length: item.rating }).map((_, i) => (
+                <StarIcon key={i} />
+              ))}
+            </div>
+            <blockquote className={styles.reviewText}>{item.review}</blockquote>
+            <p className={styles.authorName}>{item.name}</p>
+          </article>
         ))}
-      </div>
+      </ReviewCarousel>
     </section>
   );
 }

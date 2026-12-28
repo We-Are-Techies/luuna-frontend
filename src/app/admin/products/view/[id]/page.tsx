@@ -76,7 +76,7 @@ export default function ViewProductPage() {
               p.productCategories?.[0]?.category?.name || "Uncategorized",
             price: Number(p.basePrice),
             salePrice: p.discountPrice ? Number(p.discountPrice) : undefined,
-            stock: p.stock,
+            stock: p.availableStock,
             status: p.status?.slug || "active",
             adultcontent: p.adultcontent === true,
             image:

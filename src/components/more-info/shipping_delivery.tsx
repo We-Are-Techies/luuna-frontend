@@ -23,10 +23,6 @@ export default function Shipping_Delivery() {
           <strong>Investigation &amp; Action:</strong> We will initiate an
           inquiry to track your order status.
         </li>
-        <li>
-          <strong>Full Refund:</strong> A full refund will be processed if the
-          issue remains unresolved.
-        </li>
       </ul>
       <p>Rest assured, we will keep you updated every step of the way.</p>
 

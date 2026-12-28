@@ -58,7 +58,9 @@ export default async function Home() {
       <LandingStorySections />
       <ServiceFeatures />
       <TopPicks />
-      <Testimonials />
+      <Suspense fallback={null}>
+        <Testimonials />
+      </Suspense>
       <Suspense>
         <LandingProductGrid />
       </Suspense>

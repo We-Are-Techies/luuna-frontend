@@ -34,13 +34,12 @@ const orderLabels = {
   SHIPPED: "On the way",
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
-  REFUNDED: "Refunded",
 };
 const paymentLabels = {
   PENDING: "Pending",
   PAID: "Paid",
   FAILED: "Failed",
-  REFUNDED: "Refunded",
+  NOT_REQUIRED: "Not required",
 };
 
 function productImage(item: OrderConfirmation["orderItems"][number]) {
@@ -65,12 +64,11 @@ function OrderDetails({
   loading: boolean;
   refresh: () => void;
 }) {
-  const paid = order.paymentStatus === "PAID";
+  const paid =
+    order.paymentStatus === "NOT_REQUIRED" || order.paymentStatus === "PAID";
   const cancelled = order.orderStatus === "CANCELLED";
-  const refunded =
-    order.orderStatus === "REFUNDED" || order.paymentStatus === "REFUNDED";
   const failed = order.paymentStatus === "FAILED";
-  const confirmed = paid && !cancelled && !refunded;
+  const confirmed = paid && !cancelled;
   const shipment = order.shipment[0];
   const stage =
     order.orderStatus === "DELIVERED" ||
@@ -82,24 +80,20 @@ function OrderDetails({
         : order.orderStatus === "PROCESSING"
           ? 1
           : 0;
-  const title = refunded
-    ? "Order refunded"
-    : cancelled
-      ? "Order cancelled"
-      : confirmed
-        ? "Order confirmed!"
-        : failed
-          ? "Payment unsuccessful"
-          : "Payment confirmation pending";
-  const message = refunded
-    ? "Your order has been refunded. You can review the details below."
-    : cancelled
-      ? "This order is cancelled. Contact support if you have a question about its payment."
-      : confirmed
-        ? "Thanks for shopping with Luuna. You can follow your delivery here or from My Orders."
-        : failed
-          ? "We couldn’t confirm a successful payment for this order."
-          : "We’re waiting for payment confirmation. Check the order status before trying to pay again.";
+  const title = cancelled
+    ? "Order cancelled"
+    : confirmed
+      ? "Order confirmed!"
+      : failed
+        ? "Payment unsuccessful"
+        : "Payment confirmation pending";
+  const message = cancelled
+    ? "This order is cancelled. Contact support if you have a question about its payment."
+    : confirmed
+      ? "Thanks for shopping with Luuna. You can follow your delivery here or from My Orders."
+      : failed
+        ? "We couldn’t confirm a successful payment for this order."
+        : "We’re waiting for payment confirmation. Check the order status before trying to pay again.";
 
   return (
     <>
@@ -115,7 +109,7 @@ function OrderDetails({
         <div className={styles.heroIcon} aria-hidden="true">
           {confirmed ? (
             <Check />
-          ) : cancelled || refunded || failed ? (
+          ) : cancelled || failed ? (
             <CircleAlert />
           ) : (
             <Clock3 />
@@ -263,7 +257,7 @@ function OrderDetails({
               Delivery details aren’t available yet.
             </p>
           )}
-          {!confirmed && !cancelled && !refunded && (
+          {!confirmed && !cancelled && (
             <button
               type="button"
               onClick={refresh}

@@ -18,6 +18,7 @@ import {
   Pagination,
 } from "@/components/admin";
 import { useToast } from "@/providers/toast-provider";
+import { sessionFetch } from "@/services/session";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
@@ -146,7 +147,7 @@ export default function UsersPage() {
 
       console.log("GET USERS URL:", url);
 
-      const response = await fetch(url);
+      const response = await sessionFetch(url);
 
       const result = await response.json();
 
@@ -223,7 +224,7 @@ export default function UsersPage() {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_BASE}/users`, {
+      const response = await sessionFetch(`${API_BASE}/users`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -294,16 +295,19 @@ export default function UsersPage() {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_BASE}/users/${selectedCustomer.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await sessionFetch(
+        `${API_BASE}/users/${selectedCustomer.id}`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: data.name,
+            email: data.email,
+          }),
         },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email,
-        }),
-      });
+      );
 
       if (!response.ok) {
         let errorMsg = "Failed to update user";
@@ -361,9 +365,12 @@ export default function UsersPage() {
     try {
       setLoading(true);
 
-      const response = await fetch(`${API_BASE}/users/${selectedCustomer.id}`, {
-        method: "DELETE",
-      });
+      const response = await sessionFetch(
+        `${API_BASE}/users/${selectedCustomer.id}`,
+        {
+          method: "DELETE",
+        },
+      );
 
       let resultData: any = {};
       if (!response.ok) {
@@ -429,7 +436,7 @@ export default function UsersPage() {
     try {
       setLoading(true);
 
-      const response = await fetch(
+      const response = await sessionFetch(
         `${API_BASE}/users/${user.id}/resend-verification`,
         {
           method: "POST",

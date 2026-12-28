@@ -299,6 +299,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   onClick={handleLinkClick}
                 />
               ))}
+          {user?.role?.toLowerCase() === "admin" && (
+            <NavItem
+              name="Replacement Requests"
+              href="/admin/replacements"
+              icon={Package}
+              isActive={isLinkActive("/admin/replacements")}
+              onClick={handleLinkClick}
+            />
+          )}
         </nav>
 
         {/* Sidebar Footer */}

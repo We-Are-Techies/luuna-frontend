@@ -98,6 +98,84 @@ export function getCategoryCatalog(slug: string, query: URLSearchParams) {
   );
 }
 
+export interface SearchProductCategoryRef {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export interface ProductSearchResultItem {
+  id: string;
+  name: string;
+  thumbnail: string | null;
+  price: number;
+  basePrice: number;
+  slug: string;
+  adultcontent: boolean;
+  category: SearchProductCategoryRef | null;
+}
+
+export interface CategorySuggestionItem {
+  id: string;
+  name: string;
+  slug: string;
+  count: number;
+}
+
+export interface ProductSearchResponse {
+  products: ProductSearchResultItem[];
+  categories: CategorySuggestionItem[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+    queryTimeMs: number;
+  };
+}
+
+export async function searchProducts(
+  params: {
+    q: string;
+    page?: number | undefined;
+    limit?: number | undefined;
+    category?: string | undefined;
+    sort?: "relevance" | "price_asc" | "price_desc" | "newest" | undefined;
+    minPrice?: number | undefined;
+    maxPrice?: number | undefined;
+  },
+  signal?: AbortSignal | undefined,
+): Promise<ProductSearchResponse> {
+  const query = new URLSearchParams({ q: params.q.trim() });
+  if (params.page !== undefined) query.set("page", String(params.page));
+  if (params.limit !== undefined) query.set("limit", String(params.limit));
+  if (params.category) query.set("category", params.category);
+  if (params.sort) query.set("sort", params.sort);
+  if (params.minPrice !== undefined)
+    query.set("minPrice", String(params.minPrice));
+  if (params.maxPrice !== undefined)
+    query.set("maxPrice", String(params.maxPrice));
+
+  const fetchInit: RequestInit = {
+    cache: "no-store",
+    ...(signal ? { signal } : {}),
+  };
+
+  const response = await fetch(
+    `${env.apiBaseUrl.replace(/\/+$/, "")}/products/search?${query.toString()}`,
+    fetchInit,
+  );
+
+  if (!response.ok) {
+    throw new Error(`Search API returned ${response.status}`);
+  }
+
+  const { data } = (await response.json()) as { data: ProductSearchResponse };
+  return data;
+}
+
 export function getProductImages(product: Pick<StorefrontProduct, "images">) {
   return [
     ...new Set(

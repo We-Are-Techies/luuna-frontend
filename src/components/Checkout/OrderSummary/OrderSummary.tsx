@@ -15,16 +15,26 @@ const paymentLogos = [
   { name: "Visa", file: "visa", width: 70, height: 23 },
 ];
 
+export interface AppliedPromo {
+  code: string;
+  discountAmount: number;
+  freeShipping?: boolean;
+  shippingSavings?: number;
+  totalSavings?: number;
+}
+
 export default function OrderSummary({
   items,
   shipping,
   busy,
   disabled,
+  appliedPromo,
 }: {
   items: CartItemType[];
   shipping: number;
   busy: boolean;
   disabled: boolean;
+  appliedPromo?: AppliedPromo | null;
 }) {
   const subtotal = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -32,6 +42,18 @@ export default function OrderSummary({
   );
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   const tax = items.reduce((sum, item) => sum + item.tax, 0);
+  const discountAmount = appliedPromo
+    ? Math.max(0, appliedPromo.discountAmount)
+    : 0;
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+  const effectiveShipping =
+    quantity === 0 ? 0 : appliedPromo?.freeShipping ? 0 : shipping;
+  const totalSavings =
+    appliedPromo?.totalSavings ??
+    discountAmount +
+      (appliedPromo?.freeShipping
+        ? (appliedPromo.shippingSavings ?? shipping)
+        : 0);
 
   return (
     <aside className={styles.summary} aria-labelledby="checkout-summary">
@@ -68,7 +90,13 @@ export default function OrderSummary({
       <div className={styles.promoSection}>
         <label htmlFor="checkout-promo">Apply Promo Code</label>
         <div className={styles.promoRow}>
-          <input id="checkout-promo" placeholder="Enter promo code" disabled />
+          <input
+            id="checkout-promo"
+            placeholder="Enter promo code"
+            defaultValue={appliedPromo?.code ?? ""}
+            className={appliedPromo ? styles.promoInputApplied : undefined}
+            disabled
+          />
           <button type="button" disabled>
             Apply
           </button>
@@ -77,14 +105,38 @@ export default function OrderSummary({
 
       <dl className={styles.prices} aria-live="polite">
         <div>
-          <dt>
+          <dt className={styles.subtotalLabel}>
             Subtotal ({quantity} {quantity === 1 ? "item" : "items"})
+            {discountAmount > 0 && (
+              <span className={styles.savedBadge}>
+                Saved {formatCartPrice(discountAmount)}
+              </span>
+            )}
           </dt>
-          <dd>{formatCartPrice(subtotal)}</dd>
+          <dd className={styles.pricePair}>
+            {discountAmount > 0 && (
+              <s className={styles.originalPrice}>
+                {formatCartPrice(subtotal)}
+              </s>
+            )}
+            <span>{formatCartPrice(discountedSubtotal)}</span>
+          </dd>
         </div>
         <div>
           <dt>Estimated Shipping</dt>
-          <dd>{quantity ? formatCartPrice(shipping) : "—"}</dd>
+          <dd
+            className={
+              appliedPromo?.freeShipping && quantity
+                ? styles.freeShipping
+                : undefined
+            }
+          >
+            {quantity
+              ? appliedPromo?.freeShipping
+                ? "FREE"
+                : formatCartPrice(effectiveShipping)
+              : "—"}
+          </dd>
         </div>
         <div>
           <dt>Estimated Tax</dt>
@@ -92,8 +144,28 @@ export default function OrderSummary({
         </div>
         <div className={styles.total}>
           <dt>Grand Total</dt>
-          <dd>{formatCartPrice(subtotal + tax + (quantity ? shipping : 0))}</dd>
+          <dd>
+            {formatCartPrice(discountedSubtotal + tax + effectiveShipping)}
+          </dd>
         </div>
+        {totalSavings > 0 && (
+          <div className={styles.savingsRow}>
+            <dt>
+              <span className={styles.savingsTitle}>Your total savings</span>
+              {appliedPromo?.freeShipping &&
+                (appliedPromo.shippingSavings ?? shipping) > 0 && (
+                  <span className={styles.savingsNote}>
+                    Includes{" "}
+                    {formatCartPrice(appliedPromo.shippingSavings ?? shipping)}{" "}
+                    savings through free delivery
+                  </span>
+                )}
+            </dt>
+            <dd className={styles.savingsAmount}>
+              {formatCartPrice(totalSavings)}
+            </dd>
+          </div>
+        )}
       </dl>
 
       <button
