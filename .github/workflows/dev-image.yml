@@ -50,6 +50,7 @@ jobs:
           build-args: |
             APP_ENV=development
             NEXT_PUBLIC_API_BASE_URL=https://api-dev.luuna.in
+            NEXT_PUBLIC_S3_BASE_URL=https://luuna-dev-storage.s3.eu-north-1.amazonaws.com
 
   deploy:
     needs: build
