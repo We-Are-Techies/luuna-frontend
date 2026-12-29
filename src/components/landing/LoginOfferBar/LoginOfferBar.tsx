@@ -30,7 +30,7 @@ export function LoginOfferBar() {
       <div className="mx-auto flex max-w-7xl flex-row flex-wrap items-center justify-center gap-x-2 text-center text-[10px] font-medium leading-4 sm:text-xs">
         <span className="tracking-wide">
           Log in & Unlock Your Exclusive Offer! -{" "}
-          <span className="font-bold text-gray-900">10% OFF</span>
+          <span className=" text-gray-900">10% OFF</span>
         </span>
         <Link
           href="/login"

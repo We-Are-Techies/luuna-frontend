@@ -369,21 +369,21 @@ export default async function CategoryPage({
                 className={`${styles.toolbarPill} ${styles.categoryPill}`}
               >
                 <svg
-  viewBox="0 0 24 24"
-  width="17"
-  height="17"
-  fill="none"
-  stroke="currentColor"
-  strokeWidth="2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
-  aria-hidden="true"
->
-  <rect x="3" y="3" width="7" height="7" />
-  <circle cx="17.5" cy="6.5" r="3.5" />
-  <path d="M6.5 14 10 21H3z" />
-  <path d="M17.5 14v7M14 17.5h7" />
-</svg>
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="3" width="7" height="7" />
+                  <circle cx="17.5" cy="6.5" r="3.5" />
+                  <path d="M6.5 14 10 21H3z" />
+                  <path d="M17.5 14v7M14 17.5h7" />
+                </svg>
                 <span>Category</span>
                 <ChevronDown
                   size={15}
@@ -421,16 +421,16 @@ export default async function CategoryPage({
               </span>
               <details name="category-toolbar" className={styles.sortGroup}>
                 <summary className={styles.toolbarPill}>
-                  <ArrowDownUp size={15} aria-hidden="true" />
+                  {/* <ArrowDownUp size={15} aria-hidden="true" /> */}
                   <span className="sr-only">Sort by:</span>
-                  <span>{sortLabels[sort]}</span>
-                  <ChevronDown
+                  <div className="pr-6">Best Selling</div>
+                  {/* <ChevronDown
                     size={15}
                     aria-hidden="true"
                     className={styles.pillChevron}
-                  />
+                  /> */}
                 </summary>
-                <ul className={`${styles.dropdown} ${styles.sortDropdown}`}>
+                {/* <ul className={`${styles.dropdown} ${styles.sortDropdown}`}>
                   {(Object.keys(sortLabels) as (keyof typeof sortLabels)[]).map(
                     (key) => (
                       <li key={key}>
@@ -447,7 +447,7 @@ export default async function CategoryPage({
                       </li>
                     ),
                   )}
-                </ul>
+                </ul> */}
               </details>
             </div>
           </div>
