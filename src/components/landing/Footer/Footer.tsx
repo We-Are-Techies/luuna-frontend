@@ -103,7 +103,7 @@ export default function Footer({
               />
             </span>
           </div>
-          <p>{brandDescription}</p>
+          <p className={styles.brandDescription}>{brandDescription}</p>
           <p className={styles.followTitle}>Follow Us</p>
           <div className={styles.socialLinks} aria-label="Social media links">
             <a href="#facebook" aria-label="Facebook">
